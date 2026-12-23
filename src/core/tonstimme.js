@@ -8,7 +8,7 @@ export function saetze(t) {
   const s = String(t), l = []; let a = 0;
   for (const m of s.matchAll(/[.!?…]+/g)) {
     const e = m.index + m[0].length, nach = s.slice(e); if (nach && !/^[\s)\]]/.test(nach)) continue; const n = nach.trimStart(), vor = s.slice(a, m.index);
-    if (/^\p{Ll}/u.test(n) && !/[!?]/.test(m[0]) && (m[0] !== '.' || /(^|[\s(])(\d+|\p{L}{1,2}|usw|evtl|inkl|bes|geb|gest|vgl)$/u.test(vor))) continue; if (n && m[0] === '.' && (/(^|[\s(])(St|Dr|Nr|ca|bzw|Hl|hl|v|n|d|z|Mio|Abb)$/.test(vor) || (/(^|[\s(])\d+$/.test(vor) && ORDNUNG(vor, n)))) continue;
+    if (/^\p{Ll}/u.test(n) && !/[!?]/.test(m[0]) && (m[0] !== '.' || /(^|\s)(der|die|das|den|dem|des|am|im|zum|zur|vom|beim)\s+\d+$/i.test(vor) || /(^|[\s(])(\p{L}{1,2}|usw|evtl|inkl|bes|geb|gest|vgl)$/u.test(vor))) continue; if (n && m[0] === '.' && (/(^|[\s(])(St|Dr|Nr|ca|bzw|Hl|hl|v|n|d|z|Mio|Abb)$/.test(vor) || (/(^|[\s(])\d+$/.test(vor) && ORDNUNG(vor, n)))) continue;
     l.push(s.slice(a, e)); a = e;
   }
   l.push(s.slice(a)); return l.map(x => x.trim()).filter(x => /[\p{L}\d]/u.test(x));

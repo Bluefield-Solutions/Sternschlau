@@ -4,7 +4,7 @@ import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL }
 const W = path.resolve(import.meta.dirname, '../..') + '/', S = W + 'src/'; const [KL, RUNDEN, AUS] = [(process.argv[2] || '1,2,3,4').split(',').map(Number), +(process.argv[3] || 12), process.argv[4] || W + 'tmp/stimme.json'];
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} }; globalThis.Path2D ??= class { addPath() {} moveTo() {} lineTo() {} arc() {} ellipse() {} rect() {} roundRect() {} quadraticCurveTo() {} bezierCurveTo() {} closePath() {} arcTo() {} };
 const lade = f => import(pathToFileURL(S + f)); const { bereite, loesung } = await lade('core/aufgabe.js'), { sprechtext } = await lade('core/sprache.js'), { saetze, schluessel } = await lade('core/tonstimme.js'), { saatFuer } = await lade('core/zufall.js');
-const { laut } = await import(pathToFileURL(import.meta.dirname + '/laut.mjs')); const M = new Map(); const auf = (paket, t, l = 'de') => { for (const s of saetze(sprechtext(t ?? '', l))) { const n = s.replace(/\s+/g, ' ').trim(); const k = schluessel(n, l); const e = M.get(k) || { s: n, l, p: new Set() }; e.p.add(paket); M.set(k, e); } };
+const { klingtEnglisch, laut } = await import(pathToFileURL(import.meta.dirname + '/laut.mjs')); const M = new Map(); const auf = (paket, t, l = 'de') => { for (const s of saetze(sprechtext(t ?? '', l))) { const n = s.replace(/\s+/g, ' ').trim(); const k = schluessel(n, l); const e = M.get(k) || { s: n, l, p: new Set() }; e.p.add(paket); M.set(k, e); } };
 const nurBild = t => /^\s*(:[a-z0-9-]+:\s*)+$/.test(String(t));
 
 // ---------- Oberfläche: feste Texte aus den Vorlese-Aufrufen ----------
@@ -45,5 +45,5 @@ for (const f of fs.readdirSync(S + 'content').filter(f => /^k\d-\w+\.js$/.test(f
     for (const roh of [...(k.ueben || []), ...(k.probe || [])]) for (let i = 0; i < (roh.gen ? RUNDEN : 1); i++) { try { for (const [t, l] of teile(bereite(roh, roh.gen ? saatFuer(i) : 1000, fach))) auf(k.id, t, l); } catch (e) { if (!fehler++) console.log('Aufgabe übersprungen:', k.id, e.message); } }
   }
 }
-const L = [...M.values()].map(e => ({ k: schluessel(e.s, e.l).toString(16).padStart(12, '0'), s: e.s, l: e.l, t: laut(e.s, e.l), p: e.p.has('ui') ? ['ui'] : [...e.p] })); fs.writeFileSync(AUS, JSON.stringify(L)); const std = l => (l.reduce((a, x) => a + x.s.length, 0) / 14.5 / 3600).toFixed(1);
+const L = [...M.values()].map(e => ({ k: schluessel(e.s, e.l).toString(16).padStart(12, '0'), s: e.s, l: e.l, ...(e.l === 'de' && klingtEnglisch(e.s) ? { g: 'en', t: laut(e.s, 'en') } : { t: laut(e.s, e.l) }), p: e.p.has('ui') ? ['ui'] : [...e.p] })); fs.writeFileSync(AUS, JSON.stringify(L)); const std = l => (l.reduce((a, x) => a + x.s.length, 0) / 14.5 / 3600).toFixed(1);
 console.log(`${L.length} Sätze, ${std(L)} Stunden geschätzt · Oberfläche ${L.filter(x => x.p[0] === 'ui').length} · englisch ${L.filter(x => x.l === 'en').length} · übersprungen ${fehler}`); process.exit(0);

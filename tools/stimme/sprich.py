@@ -6,7 +6,7 @@ import numpy as np, torch, soundfile as sf, librosa
 from num2words import num2words
 HIER = os.path.dirname(os.path.abspath(__file__)); liste, teil, teile, aus = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]; ENDE = time.time() + float(sys.argv[5] if len(sys.argv) > 5 else 5) * 3600
 os.makedirs(aus, exist_ok=True); torch.set_num_threads(os.cpu_count()); from qwen_tts import Qwen3TTSModel; from faster_whisper import WhisperModel
-alle = sorted(json.load(open(liste)), key=lambda x: (x['l'], len(x['t']), x['k']))[teil::teile]; offen = [x for x in alle if not os.path.exists(f"{aus}/{x['k']}.ogg")]
+alle = sorted([{**x, 'l': x.get('g', x['l'])} for x in json.load(open(liste))], key=lambda x: (x['l'], len(x['t']), x['k']))[teil::teile]; offen = [x for x in alle if not os.path.exists(f"{aus}/{x['k']}.ogg")]
 V = json.load(open(HIER + '/vorlagen/vorlagen.json')); KANN = open('/proc/cpuinfo').read(); TYP = {'bf16': torch.bfloat16, 'f32': torch.float32}.get(os.environ.get('TYP'), torch.bfloat16 if 'amx_bf16' in KANN or 'avx512_bf16' in KANN else torch.float32); print('Rechenart', TYP, flush=True)
 if TYP is torch.float32 and os.environ.get('NURSCHNELL') == '1': print('Langsamer Rechner ohne bf16 (fünfmal so lange). Dieser Teil kommt im nächsten Lauf dran.'); json.dump({'teil': teil, 'fertig': False, 'gesprochen': 0, 'langsam': True}, open(f'{aus}/stand-{teil}.json', 'w')); sys.exit(0)
 m = Qwen3TTSModel.from_pretrained(os.environ.get('MODELL', 'Qwen/Qwen3-TTS-12Hz-0.6B-Base'), device_map='cpu', dtype=TYP, attn_implementation='sdpa'); st = m.model.speech_tokenizer
@@ -20,7 +20,12 @@ def kurz(l):  # Die Vorlage steht vor jedem Satz. Nur ihre letzten Bilder werden
 st.decode = kurz; ohr = WhisperModel(os.environ.get('WHISPER', 'small'), device='cpu', compute_type='int8', cpu_threads=os.cpu_count())
 def norm(t, l):
     t = unicodedata.normalize('NFC', t).lower(); t = re.sub(r'(\d+):(\d\d)', r'\1 uhr \2', t).replace('€', ' euro ').replace('+', ' plus ').replace('=', ' gleich ').replace('−', ' minus ').replace('>', ' größer als ').replace('<', ' kleiner als ').replace('%', ' prozent ').replace('ß', 'ss'); t = re.sub(r'(?<=\d)\s*[-–]\s*(?=\d)', ' minus ', t); t = re.sub(r'(?<=\d)\s*[x×·*]\s*(?=\d)', ' mal ', t); t = re.sub(r'(?<=\d)[.\s](?=\d{3}\b)', '', t)
-    t = re.sub(r'(\d+),(\d\d)\s*(euro|€)', r'\1 euro \2', t); t = re.sub(r'(\d+),(\d+)', lambda x: x[1] + ' komma ' + ' '.join(x[2]), t); t = re.sub(r'(?<=\d)\s*(km|cm|mm|kg|ml|ct|m|g|l|h|min)\b', lambda x: ' ' + {'km': 'kilometer', 'cm': 'zentimeter', 'mm': 'millimeter', 'kg': 'kilogramm', 'ml': 'milliliter', 'ct': 'cent', 'm': 'meter', 'g': 'gramm', 'l': 'liter', 'h': 'uhr', 'min': 'minuten'}[x[1]], t).replace('°c', ' grad celsius')
+    if l == 'de':
+        t = re.sub(r'(?<!\d)(\d{1,2})[.:](\d\d)\s*uhr', lambda x: x[1] + ' uhr ' + (str(int(x[2])) if int(x[2]) else ''), t)  # 17.50 Uhr
+        t = re.sub(r'(?<!\d)1([1-9])(\d\d)(?!\d)(?!\s*(euro|m|cm|km|kg|g|ml|gramm|meter)\b)', lambda x: ' ' + num2words(10 + int(x[1]), lang='de') + 'hundert' + (num2words(int(x[2]), lang='de') if int(x[2]) else '') + ' ', t) if re.search('jahr|baut', t) else t  # Jahreszahlen
+        t = re.sub(r'(?<!\d)(\d{1,2})\.(?=\s*(jahrhundert|jahrtausend))', lambda x: num2words(int(x[1]), lang='de', to='ordinal'), t); t = re.sub(r'(?<=[a-zäöü]te)[sn]?\s+(?=jahr(hundert|tausend))', ' ', t)  # 19. Jahrhundert
+        t = re.sub(r'\bein halbe?s?\b|\b0,5\b|½', ' halb', t)
+    t = re.sub(r'(\d+),(\d\d)\s*(euro|€)', r'\1 euro \2', t); t = re.sub(r'(\d+),(\d+)', lambda x: x[1] + ' komma ' + ' '.join(x[2]), t); t = re.sub(r'(?:(?<=\d)|(?<=halb))\s*(km|cm|mm|kg|ml|ct|m|g|l|h|min)\b', lambda x: ' ' + {'km': 'kilometer', 'cm': 'zentimeter', 'mm': 'millimeter', 'kg': 'kilogramm', 'ml': 'milliliter', 'ct': 'cent', 'm': 'meter', 'g': 'gramm', 'l': 'liter', 'h': 'uhr', 'min': 'minuten'}[x[1]], t).replace('°c', ' grad celsius')
     t = re.sub(r'\d+', lambda x: ' ' + num2words(int(x[0]), lang=l) + ' ', t).replace('ß', 'ss'); return re.sub(r'[^a-zäöü]', '', t.replace('einhundert', 'hundert').replace('eintausend', 'tausend'))
 def abstand(a, b):
     v = list(range(len(b) + 1))

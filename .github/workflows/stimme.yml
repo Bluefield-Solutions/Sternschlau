@@ -38,8 +38,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p lager; : > da.txt
-          if gh release view stimme-lager > /dev/null 2>&1; then gh release download stimme-lager -p '*.tar' -D lager || true; fi
-          for f in lager/*.tar; do [ -e "$f" ] && tar -tf "$f" | grep -oE '[0-9a-f]{12}\.ogg$' | cut -c1-12 >> da.txt; done; wc -l da.txt
+          if gh release view stimme-lager > /dev/null 2>&1; then gh release download stimme-lager -p '*.tar' -p '*-liste.json' -D lager || true; fi
+          for f in $(ls lager/*.tar 2> /dev/null | sed -E 's/(.*-)([0-9]+)\.tar$/\2 &/' | sort -n | cut -d' ' -f2); do tar -tf "$f" | grep -oE '[0-9a-f]{12}\.ogg$' | cut -c1-12 | sed "s#\$# ${f%.tar}-liste.json#" >> da.txt; done; wc -l da.txt
       - id: auftrag
         run: node tools/stimme/auftrag.mjs liste.json da.txt
       - uses: actions/upload-artifact@v4
