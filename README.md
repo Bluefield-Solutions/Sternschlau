@@ -104,6 +104,8 @@ Die Sätze sind vorab mit einem Sprachmodell (Qwen3-TTS, Apache 2.0) eingesproch
 2. `tools/stimme/auftrag.json` auf dem Zweig `stimme` ändern und hochladen: GitHub spricht alle noch fehlenden Sätze ein (`.github/workflows/stimme.yml`), hört jede Aufnahme gegen und legt sie unter Releases in `stimme-lager` ab.
 3. Beim Bauen der App (`app.yml`) entstehen daraus die Tonpakete.
 
+Aktueller Stand und nächste Schritte: `UEBERGABE.md`.
+
 Geänderte oder neue Texte liest bis zum nächsten Einsprechen das Gerät vor.
 
 ## Lizenzen
