@@ -66,28 +66,49 @@ jobs:
     timeout-minutes: 355
     strategy:
       fail-fast: false
-      matrix:
+      matrix: # GitHub teilt schnelle und fünfmal langsamere Rechner zu. Jeder Teil hat mehrere Versuche: Der erste schnelle Rechner sichert ihn sich, alle anderen hören sofort auf.
+        versuch: [1, 2, 3, 4, 5]
         teil: ${{ fromJSON(needs.vorbereiten.outputs.teile) }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - id: schnell
+        run: |
+          if grep -qE 'amx_bf16|avx512_bf16' /proc/cpuinfo; then echo "ja=1" >> "$GITHUB_OUTPUT"; date > schloss.txt; fi
+      - id: schloss
+        if: steps.schnell.outputs.ja == '1'
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: schloss-${{ matrix.teil }}
+          path: schloss.txt
+          retention-days: 1
+      - id: los
+        if: steps.schloss.outcome == 'success'
+        run: echo "ja=1" >> "$GITHUB_OUTPUT"
+      - if: steps.los.outputs.ja == '1'
+        uses: actions/checkout@v4
+      - if: steps.los.outputs.ja == '1'
+        uses: actions/setup-python@v5
         with:
           python-version: '3.13'
           cache: pip
           cache-dependency-path: tools/stimme/anforderungen.txt
-      - uses: actions/cache/restore@v4
+      - if: steps.los.outputs.ja == '1'
+        uses: actions/cache/restore@v4
         with:
           path: modelle
           key: stimmmodell-${{ env.MODELLSTAND }}-${{ env.OHRSTAND }}
           fail-on-cache-miss: true
-      - uses: actions/download-artifact@v4
+      - if: steps.los.outputs.ja == '1'
+        uses: actions/download-artifact@v4
         with:
           name: liste
-      - run: |
+      - if: steps.los.outputs.ja == '1'
+        run: |
           sudo apt-get install -y -q ffmpeg sox > /dev/null
           pip install -q -r tools/stimme/anforderungen.txt --extra-index-url https://download.pytorch.org/whl/cpu
           lscpu | grep -E 'Model name|^CPU\(s\)|Flags' | sed -E 's/.*(Model name|CPU\(s\)): */\1 /; s/Flags.*/&/' | grep -oE 'Model name.*|CPU.*|avx512[a-z_0-9]*|amx[a-z_0-9]*' | tr '\n' ' '; free -g | sed -n 2p
       - name: Einsprechen
+        if: steps.los.outputs.ja == '1'
         env:
           MODELL: modelle/sprechen
           WHISPER: modelle/hoeren
@@ -97,7 +118,7 @@ jobs:
           PYTHONUNBUFFERED: 1
           PYTHONWARNINGS: ignore
         run: python tools/stimme/sprich.py liste.json ${{ matrix.teil }} ${{ needs.vorbereiten.outputs.anzahl }} ton ${{ needs.vorbereiten.outputs.stunden }}
-      - if: always()
+      - if: always() && steps.los.outputs.ja == '1'
         uses: actions/upload-artifact@v4
         with:
           name: ton-${{ matrix.teil }}
