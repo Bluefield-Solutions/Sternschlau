@@ -1,1 +1,1 @@
-{ "name": "probelauf", "klassen": "1,3", "runden": 16, "teile": 10, "probe": 240, "stunden": 0.4, "typ": "auto", "stapel": 24 }
+{ "name": "klasse1", "klassen": "1", "runden": 16, "teile": 50, "probe": 0, "stunden": 2.5, "typ": "auto", "stapel": 24 }
