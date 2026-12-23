@@ -1,0 +1,628 @@
+{
+  "2026/27": {
+    "start": "2026-09-15",
+    "ende": "2027-07-30",
+    "ferien": [
+      {
+        "name": "Herbstferien",
+        "von": "2026-11-02",
+        "bis": "2026-11-06",
+        "amtlicherName": "Unterrichtsfreie Tage um Allerheiligen"
+      },
+      {
+        "name": "Weihnachtsferien",
+        "von": "2026-12-24",
+        "bis": "2027-01-08"
+      },
+      {
+        "name": "Frühjahrsferien",
+        "von": "2027-02-08",
+        "bis": "2027-02-12",
+        "amtlicherName": "Frühjahrsferien (umgangssprachlich Faschingsferien)"
+      },
+      {
+        "name": "Osterferien",
+        "von": "2027-03-22",
+        "bis": "2027-04-02"
+      },
+      {
+        "name": "Pfingstferien",
+        "von": "2027-05-18",
+        "bis": "2027-05-28"
+      },
+      {
+        "name": "Sommerferien",
+        "von": "2027-08-02",
+        "bis": "2027-09-13"
+      }
+    ],
+    "frei": [
+      {
+        "name": "Buß- und Bettag",
+        "datum": "2026-11-18",
+        "wochentag": "Mittwoch",
+        "hinweis": "schulfrei nach Art. 4 Nr. 3 FTG, kein gesetzlicher Feiertag"
+      }
+    ],
+    "feiertage": [
+      {
+        "name": "Tag der Deutschen Einheit",
+        "datum": "2026-10-03",
+        "wochentag": "Samstag",
+        "inFerien": false,
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      },
+      {
+        "name": "Allerheiligen",
+        "datum": "2026-11-01",
+        "wochentag": "Sonntag",
+        "inFerien": false,
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      },
+      {
+        "name": "1. Weihnachtstag",
+        "datum": "2026-12-25",
+        "wochentag": "Freitag",
+        "inFerien": true,
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      },
+      {
+        "name": "2. Weihnachtstag",
+        "datum": "2026-12-26",
+        "wochentag": "Samstag",
+        "inFerien": true,
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      },
+      {
+        "name": "Neujahr",
+        "datum": "2027-01-01",
+        "wochentag": "Freitag",
+        "inFerien": true,
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      },
+      {
+        "name": "Heilige Drei Könige",
+        "datum": "2027-01-06",
+        "wochentag": "Mittwoch",
+        "inFerien": true,
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      },
+      {
+        "name": "Karfreitag",
+        "datum": "2027-03-26",
+        "wochentag": "Freitag",
+        "inFerien": true,
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      },
+      {
+        "name": "Ostermontag",
+        "datum": "2027-03-29",
+        "wochentag": "Montag",
+        "inFerien": true,
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      },
+      {
+        "name": "Tag der Arbeit",
+        "datum": "2027-05-01",
+        "wochentag": "Samstag",
+        "inFerien": false,
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      },
+      {
+        "name": "Christi Himmelfahrt",
+        "datum": "2027-05-06",
+        "wochentag": "Donnerstag",
+        "inFerien": false,
+        "unterrichtsfreierWerktagAusserhalbFerien": true
+      },
+      {
+        "name": "Pfingstmontag",
+        "datum": "2027-05-17",
+        "wochentag": "Montag",
+        "inFerien": false,
+        "unterrichtsfreierWerktagAusserhalbFerien": true
+      },
+      {
+        "name": "Fronleichnam",
+        "datum": "2027-05-27",
+        "wochentag": "Donnerstag",
+        "inFerien": true,
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      },
+      {
+        "name": "Mariä Himmelfahrt",
+        "datum": "2027-08-15",
+        "wochentag": "Sonntag",
+        "inFerien": true,
+        "hinweis": "nur in Gemeinden mit überwiegend katholischer Bevölkerung",
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      }
+    ],
+    "termine": {
+      "zwischeninformationJgst4": "2027-01-22",
+      "zwischenzeugnis": "2027-02-19",
+      "uebertrittszeugnisJgst4": "2027-05-03",
+      "jahreszeugnis": "2027-07-30",
+      "amtlichBestaetigt": true,
+      "hinweis": "Amtlich laut km.bayern.de, Stand 26.11.2026."
+    },
+    "quelle": "https://www.verkuendung-bayern.de/baymbl/2022-747/",
+    "quellen": [
+      "https://www.verkuendung-bayern.de/baymbl/2022-747/",
+      "https://www.gesetze-bayern.de/Content/Document/BayVV_2230_1_1_0_K_13479/true",
+      "https://www.km.bayern.de/termine/ferien-und-feiertage",
+      "https://www.km.bayern.de/termine/pruefungen-und-zeugnisse",
+      "https://www.kalenderpedia.de/ferien/ferien-bayern.html"
+    ],
+    "sicher": true,
+    "hinweis": "Ferientermine amtlich (BayMBl. 2022 Nr. 747, Auszüge über Websuche gelesen) und mit Kalenderseite abgeglichen. Schultage: 15.09.2026 bestätigt (Presse/Ratgeber) und passend zum amtlichen Ferienende 14.09.2026; letzter Schultag 30.07.2027 amtlich (km.bayern.de, Prüfungen und Zeugnisse). Bewegliche Feiertage aus dem Osterdatum berechnet."
+  },
+  "2027/28": {
+    "start": "2027-09-14",
+    "ende": "2028-07-28",
+    "ferien": [
+      {
+        "name": "Herbstferien",
+        "von": "2027-11-02",
+        "bis": "2027-11-05",
+        "amtlicherName": "Unterrichtsfreie Tage um Allerheiligen"
+      },
+      {
+        "name": "Weihnachtsferien",
+        "von": "2027-12-24",
+        "bis": "2028-01-07"
+      },
+      {
+        "name": "Frühjahrsferien",
+        "von": "2028-02-28",
+        "bis": "2028-03-03",
+        "amtlicherName": "Frühjahrsferien (umgangssprachlich Faschingsferien)"
+      },
+      {
+        "name": "Osterferien",
+        "von": "2028-04-10",
+        "bis": "2028-04-21"
+      },
+      {
+        "name": "Pfingstferien",
+        "von": "2028-06-06",
+        "bis": "2028-06-16"
+      },
+      {
+        "name": "Sommerferien",
+        "von": "2028-07-31",
+        "bis": "2028-09-11"
+      }
+    ],
+    "frei": [
+      {
+        "name": "Buß- und Bettag",
+        "datum": "2027-11-17",
+        "wochentag": "Mittwoch",
+        "hinweis": "schulfrei nach Art. 4 Nr. 3 FTG, kein gesetzlicher Feiertag"
+      }
+    ],
+    "feiertage": [
+      {
+        "name": "Tag der Deutschen Einheit",
+        "datum": "2027-10-03",
+        "wochentag": "Sonntag",
+        "inFerien": false,
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      },
+      {
+        "name": "Allerheiligen",
+        "datum": "2027-11-01",
+        "wochentag": "Montag",
+        "inFerien": false,
+        "unterrichtsfreierWerktagAusserhalbFerien": true
+      },
+      {
+        "name": "1. Weihnachtstag",
+        "datum": "2027-12-25",
+        "wochentag": "Samstag",
+        "inFerien": true,
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      },
+      {
+        "name": "2. Weihnachtstag",
+        "datum": "2027-12-26",
+        "wochentag": "Sonntag",
+        "inFerien": true,
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      },
+      {
+        "name": "Neujahr",
+        "datum": "2028-01-01",
+        "wochentag": "Samstag",
+        "inFerien": true,
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      },
+      {
+        "name": "Heilige Drei Könige",
+        "datum": "2028-01-06",
+        "wochentag": "Donnerstag",
+        "inFerien": true,
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      },
+      {
+        "name": "Karfreitag",
+        "datum": "2028-04-14",
+        "wochentag": "Freitag",
+        "inFerien": true,
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      },
+      {
+        "name": "Ostermontag",
+        "datum": "2028-04-17",
+        "wochentag": "Montag",
+        "inFerien": true,
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      },
+      {
+        "name": "Tag der Arbeit",
+        "datum": "2028-05-01",
+        "wochentag": "Montag",
+        "inFerien": false,
+        "unterrichtsfreierWerktagAusserhalbFerien": true
+      },
+      {
+        "name": "Christi Himmelfahrt",
+        "datum": "2028-05-25",
+        "wochentag": "Donnerstag",
+        "inFerien": false,
+        "unterrichtsfreierWerktagAusserhalbFerien": true
+      },
+      {
+        "name": "Pfingstmontag",
+        "datum": "2028-06-05",
+        "wochentag": "Montag",
+        "inFerien": false,
+        "unterrichtsfreierWerktagAusserhalbFerien": true
+      },
+      {
+        "name": "Fronleichnam",
+        "datum": "2028-06-15",
+        "wochentag": "Donnerstag",
+        "inFerien": true,
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      },
+      {
+        "name": "Mariä Himmelfahrt",
+        "datum": "2028-08-15",
+        "wochentag": "Dienstag",
+        "inFerien": true,
+        "hinweis": "nur in Gemeinden mit überwiegend katholischer Bevölkerung",
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      }
+    ],
+    "termine": {
+      "zwischeninformationJgst4": "2028-01-21",
+      "zwischenzeugnis": "2028-02-18",
+      "uebertrittszeugnisJgst4": "2028-05-02",
+      "jahreszeugnis": "2028-07-28",
+      "amtlichBestaetigt": false,
+      "hinweis": "Abgeleitet aus den Regeln in § 6 und § 15 GrSO; das Ministerium nennt das Datum erst im jeweiligen Schuljahr."
+    },
+    "quelle": "https://www.verkuendung-bayern.de/baymbl/2022-747/",
+    "quellen": [
+      "https://www.verkuendung-bayern.de/baymbl/2022-747/",
+      "https://www.gesetze-bayern.de/Content/Document/BayVV_2230_1_1_0_K_13479/true",
+      "https://www.kalenderpedia.de/ferien/ferien-bayern.html"
+    ],
+    "sicher": true,
+    "hinweis": "Ferientermine amtlich (BayMBl. 2022 Nr. 747, Auszüge über Websuche gelesen) und mit Kalenderseite abgeglichen. Schultage: Erster Schultag 14.09.2027 und letzter Schultag 28.07.2028 laut kalenderpedia.de, passend zu den amtlichen Feriengrenzen. Bewegliche Feiertage aus dem Osterdatum berechnet."
+  },
+  "2028/29": {
+    "start": "2028-09-12",
+    "ende": "2029-07-27",
+    "ferien": [
+      {
+        "name": "Herbstferien",
+        "von": "2028-10-30",
+        "bis": "2028-11-03",
+        "amtlicherName": "Unterrichtsfreie Tage um Allerheiligen"
+      },
+      {
+        "name": "Weihnachtsferien",
+        "von": "2028-12-23",
+        "bis": "2029-01-05"
+      },
+      {
+        "name": "Frühjahrsferien",
+        "von": "2029-02-12",
+        "bis": "2029-02-16",
+        "amtlicherName": "Frühjahrsferien (umgangssprachlich Faschingsferien)"
+      },
+      {
+        "name": "Osterferien",
+        "von": "2029-03-26",
+        "bis": "2029-04-06"
+      },
+      {
+        "name": "Pfingstferien",
+        "von": "2029-05-22",
+        "bis": "2029-06-01"
+      },
+      {
+        "name": "Sommerferien",
+        "von": "2029-07-30",
+        "bis": "2029-09-10"
+      }
+    ],
+    "frei": [
+      {
+        "name": "Buß- und Bettag",
+        "datum": "2028-11-22",
+        "wochentag": "Mittwoch",
+        "hinweis": "schulfrei nach Art. 4 Nr. 3 FTG, kein gesetzlicher Feiertag"
+      }
+    ],
+    "feiertage": [
+      {
+        "name": "Tag der Deutschen Einheit",
+        "datum": "2028-10-03",
+        "wochentag": "Dienstag",
+        "inFerien": false,
+        "unterrichtsfreierWerktagAusserhalbFerien": true
+      },
+      {
+        "name": "Allerheiligen",
+        "datum": "2028-11-01",
+        "wochentag": "Mittwoch",
+        "inFerien": true,
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      },
+      {
+        "name": "1. Weihnachtstag",
+        "datum": "2028-12-25",
+        "wochentag": "Montag",
+        "inFerien": true,
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      },
+      {
+        "name": "2. Weihnachtstag",
+        "datum": "2028-12-26",
+        "wochentag": "Dienstag",
+        "inFerien": true,
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      },
+      {
+        "name": "Neujahr",
+        "datum": "2029-01-01",
+        "wochentag": "Montag",
+        "inFerien": true,
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      },
+      {
+        "name": "Heilige Drei Könige",
+        "datum": "2029-01-06",
+        "wochentag": "Samstag",
+        "inFerien": false,
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      },
+      {
+        "name": "Karfreitag",
+        "datum": "2029-03-30",
+        "wochentag": "Freitag",
+        "inFerien": true,
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      },
+      {
+        "name": "Ostermontag",
+        "datum": "2029-04-02",
+        "wochentag": "Montag",
+        "inFerien": true,
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      },
+      {
+        "name": "Tag der Arbeit",
+        "datum": "2029-05-01",
+        "wochentag": "Dienstag",
+        "inFerien": false,
+        "unterrichtsfreierWerktagAusserhalbFerien": true
+      },
+      {
+        "name": "Christi Himmelfahrt",
+        "datum": "2029-05-10",
+        "wochentag": "Donnerstag",
+        "inFerien": false,
+        "unterrichtsfreierWerktagAusserhalbFerien": true
+      },
+      {
+        "name": "Pfingstmontag",
+        "datum": "2029-05-21",
+        "wochentag": "Montag",
+        "inFerien": false,
+        "unterrichtsfreierWerktagAusserhalbFerien": true
+      },
+      {
+        "name": "Fronleichnam",
+        "datum": "2029-05-31",
+        "wochentag": "Donnerstag",
+        "inFerien": true,
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      },
+      {
+        "name": "Mariä Himmelfahrt",
+        "datum": "2029-08-15",
+        "wochentag": "Mittwoch",
+        "inFerien": true,
+        "hinweis": "nur in Gemeinden mit überwiegend katholischer Bevölkerung",
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      }
+    ],
+    "termine": {
+      "zwischeninformationJgst4": "2029-01-19",
+      "zwischenzeugnis": "2029-02-23",
+      "uebertrittszeugnisJgst4": "2029-05-02",
+      "jahreszeugnis": "2029-07-27",
+      "amtlichBestaetigt": false,
+      "hinweis": "Abgeleitet aus den Regeln in § 6 und § 15 GrSO; das Ministerium nennt das Datum erst im jeweiligen Schuljahr."
+    },
+    "quelle": "https://www.verkuendung-bayern.de/baymbl/2022-747/",
+    "quellen": [
+      "https://www.verkuendung-bayern.de/baymbl/2022-747/",
+      "https://www.gesetze-bayern.de/Content/Document/BayVV_2230_1_1_0_K_13479/true",
+      "https://www.kalenderpedia.de/ferien/ferien-bayern.html"
+    ],
+    "sicher": true,
+    "hinweis": "Ferientermine amtlich (BayMBl. 2022 Nr. 747, Auszüge über Websuche gelesen) und mit Kalenderseite abgeglichen. Schultage: Erster Schultag 12.09.2028 und letzter Schultag 27.07.2029 laut kalenderpedia.de, passend zu den amtlichen Feriengrenzen. Bewegliche Feiertage aus dem Osterdatum berechnet."
+  },
+  "2029/30": {
+    "start": "2029-09-11",
+    "ende": "2030-07-26",
+    "ferien": [
+      {
+        "name": "Herbstferien",
+        "von": "2029-10-29",
+        "bis": "2029-11-02",
+        "amtlicherName": "Unterrichtsfreie Tage um Allerheiligen"
+      },
+      {
+        "name": "Weihnachtsferien",
+        "von": "2029-12-24",
+        "bis": "2030-01-04"
+      },
+      {
+        "name": "Frühjahrsferien",
+        "von": "2030-03-04",
+        "bis": "2030-03-08",
+        "amtlicherName": "Frühjahrsferien (umgangssprachlich Faschingsferien)"
+      },
+      {
+        "name": "Osterferien",
+        "von": "2030-04-15",
+        "bis": "2030-04-26"
+      },
+      {
+        "name": "Pfingstferien",
+        "von": "2030-06-11",
+        "bis": "2030-06-21"
+      },
+      {
+        "name": "Sommerferien",
+        "von": "2030-07-29",
+        "bis": "2030-09-09"
+      }
+    ],
+    "frei": [
+      {
+        "name": "Buß- und Bettag",
+        "datum": "2029-11-21",
+        "wochentag": "Mittwoch",
+        "hinweis": "schulfrei nach Art. 4 Nr. 3 FTG, kein gesetzlicher Feiertag"
+      }
+    ],
+    "feiertage": [
+      {
+        "name": "Tag der Deutschen Einheit",
+        "datum": "2029-10-03",
+        "wochentag": "Mittwoch",
+        "inFerien": false,
+        "unterrichtsfreierWerktagAusserhalbFerien": true
+      },
+      {
+        "name": "Allerheiligen",
+        "datum": "2029-11-01",
+        "wochentag": "Donnerstag",
+        "inFerien": true,
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      },
+      {
+        "name": "1. Weihnachtstag",
+        "datum": "2029-12-25",
+        "wochentag": "Dienstag",
+        "inFerien": true,
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      },
+      {
+        "name": "2. Weihnachtstag",
+        "datum": "2029-12-26",
+        "wochentag": "Mittwoch",
+        "inFerien": true,
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      },
+      {
+        "name": "Neujahr",
+        "datum": "2030-01-01",
+        "wochentag": "Dienstag",
+        "inFerien": true,
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      },
+      {
+        "name": "Heilige Drei Könige",
+        "datum": "2030-01-06",
+        "wochentag": "Sonntag",
+        "inFerien": false,
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      },
+      {
+        "name": "Karfreitag",
+        "datum": "2030-04-19",
+        "wochentag": "Freitag",
+        "inFerien": true,
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      },
+      {
+        "name": "Ostermontag",
+        "datum": "2030-04-22",
+        "wochentag": "Montag",
+        "inFerien": true,
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      },
+      {
+        "name": "Tag der Arbeit",
+        "datum": "2030-05-01",
+        "wochentag": "Mittwoch",
+        "inFerien": false,
+        "unterrichtsfreierWerktagAusserhalbFerien": true
+      },
+      {
+        "name": "Christi Himmelfahrt",
+        "datum": "2030-05-30",
+        "wochentag": "Donnerstag",
+        "inFerien": false,
+        "unterrichtsfreierWerktagAusserhalbFerien": true
+      },
+      {
+        "name": "Pfingstmontag",
+        "datum": "2030-06-10",
+        "wochentag": "Montag",
+        "inFerien": false,
+        "unterrichtsfreierWerktagAusserhalbFerien": true
+      },
+      {
+        "name": "Fronleichnam",
+        "datum": "2030-06-20",
+        "wochentag": "Donnerstag",
+        "inFerien": true,
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      },
+      {
+        "name": "Mariä Himmelfahrt",
+        "datum": "2030-08-15",
+        "wochentag": "Donnerstag",
+        "inFerien": true,
+        "hinweis": "nur in Gemeinden mit überwiegend katholischer Bevölkerung",
+        "unterrichtsfreierWerktagAusserhalbFerien": false
+      }
+    ],
+    "termine": {
+      "zwischeninformationJgst4": "2030-01-18",
+      "zwischenzeugnis": "2030-02-15",
+      "uebertrittszeugnisJgst4": "2030-05-02",
+      "jahreszeugnis": "2030-07-26",
+      "amtlichBestaetigt": false,
+      "hinweis": "Abgeleitet aus den Regeln in § 6 und § 15 GrSO; das Ministerium nennt das Datum erst im jeweiligen Schuljahr."
+    },
+    "quelle": "https://www.verkuendung-bayern.de/baymbl/2022-747/",
+    "quellen": [
+      "https://www.verkuendung-bayern.de/baymbl/2022-747/",
+      "https://www.gesetze-bayern.de/Content/Document/BayVV_2230_1_1_0_K_13479/true",
+      "https://www.kalenderpedia.de/ferien/ferien-bayern.html"
+    ],
+    "sicher": true,
+    "hinweis": "Ferientermine amtlich (BayMBl. 2022 Nr. 747, Auszüge über Websuche gelesen) und mit Kalenderseite abgeglichen. Schultage: Erster Schultag 11.09.2029 laut kalenderpedia.de. Letzter Schultag 26.07.2030 ist abgeleitet: letzter Werktag vor Beginn der amtlichen Sommerferien am Montag, 29.07.2030. Bewegliche Feiertage aus dem Osterdatum berechnet."
+  }
+}

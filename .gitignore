@@ -1,0 +1,14 @@
+node_modules/
+# Gebautes entsteht bei jedem Lauf neu
+dist/
+# Prüfläufe, Bildschirmfotos, Zwischenstände
+tmp/
+uebergabe/
+# Privat: echte Namen für die eigene Fassung und Sicherungen mit Lernständen
+familie.json
+sternenpfad-*.json
+sternschlau-*.json
+# Volltext des Lehrplans, nur Arbeitsgrundlage. Die App braucht research/lehrplan.json
+research/lehrplan-wortlaut/
+__pycache__/
+.DS_Store

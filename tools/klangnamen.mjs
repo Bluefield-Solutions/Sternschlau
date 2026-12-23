@@ -1,0 +1,6 @@
+// Prüft, dass jeder im Spiel verwendete Klangname existiert: node tools/klangnamen.mjs
+import fs from 'node:fs'; import path from 'node:path'; const W = path.resolve(import.meta.dirname, '..') + '/src/'; globalThis.localStorage = { getItem() { return null; }, setItem() {} };
+const a = fs.readFileSync(W + 'core/audio.js', 'utf8'); const block = n => { const i = a.indexOf(`const ${n} = {`); let t = 0, j = a.indexOf('{', i); for (; j < a.length; j++) { if (a[j] === '{') t++; if (a[j] === '}' && !--t) break; } return a.slice(i, j); };
+const da = new Set([...Object.keys((await import(W + 'core/stuecke.js')).RUFE), ...[...(block('ECHT') + block('EFFEKTE')).matchAll(/(?:^|[,{]\s*)([a-z]\w*): \(?t/gm)].map(m => m[1]), ...[...block('ERSATZ').matchAll(/(\w+): '/g)].map(m => m[1])]);
+let f = 0; const lauf = d => fs.readdirSync(d, { withFileTypes: true }).forEach(x => { if (x.isDirectory()) return lauf(d + x.name + '/'); if (!/\.jsx?$/.test(x.name)) return; const t = fs.readFileSync(d + x.name, 'utf8'); for (const m of t.matchAll(/\bklang\(([^()]*?)[,)]/g)) for (const n of m[1].matchAll(/'([a-z][\w-]*)'/g)) if (!da.has(n[1]) && !/===/.test(m[1])) { f++; console.log('Klang fehlt:', n[1], 'in', x.name); } });
+lauf(W + 'ui/'); lauf(W + 'games/'); console.log(`${da.size} Klänge, ${f} fehlende Namen`);

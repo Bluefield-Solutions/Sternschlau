@@ -1,0 +1,2 @@
+/* Ladebild und Startbild der App: gleiche Farbe wie das Symbol, damit Antippen, Öffnen und Laden ineinander übergehen */
+.ladebild{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:6px;background:#4b22d6;color:#fff}.ladebild img{width:190px;height:190px}.ladebild b{font:800 40px/1.2 Grandstander,system-ui,sans-serif;letter-spacing:-.01em}

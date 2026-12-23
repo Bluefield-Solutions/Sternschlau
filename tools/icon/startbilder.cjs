@@ -1,0 +1,7 @@
+// Erzeugt die Startbilder, die iPhone und iPad beim Öffnen der App zeigen: node tools/icon/startbilder.cjs figur.png name zielordner
+// Ein Bild je Bildschirmgröße und Lage, sonst bleibt der Bildschirm beim Öffnen kurz leer. Maße in assets/marke/startbilder.json: [Breite, Höhe, Schärfe]
+const { chromium } = require('playwright'); const fs = require('fs'); const path = require('path'); const [, , figur, name, ziel] = process.argv; const W = path.resolve(__dirname, '../..');
+const masse = JSON.parse(fs.readFileSync(W + '/assets/marke/startbilder.json')); const b64 = f => fs.readFileSync(f).toString('base64');
+const html = `<style>@font-face{font-family:G;font-weight:100 900;src:url(data:font/woff2;base64,${b64(W + '/node_modules/@fontsource-variable/grandstander/files/grandstander-latin-wght-normal.woff2')})}*{margin:0}${fs.readFileSync(W + '/src/ui/ladebild.css')}</style><div class="ladebild"><img src="data:image/png;base64,${b64(figur)}" width="190" height="190"><b style="font-family:G">${name}</b></div>`;
+(async () => { fs.mkdirSync(ziel, { recursive: true }); const b = await chromium.launch(); const l = masse.flatMap(([x, y, d]) => [[x, y, d], [y, x, d]]);
+  await Promise.all([0, 1, 2].map(async () => { let m; while ((m = l.shift())) { const [x, y, d] = m; const s = await b.newPage({ viewport: { width: x, height: y }, deviceScaleFactor: d }); await s.setContent(html); await s.evaluate(() => document.fonts.ready); await s.screenshot({ path: `${ziel}/${x * d}x${y * d}.png` }); await s.close(); } })); await b.close(); })();

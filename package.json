@@ -1,0 +1,26 @@
+{
+  "name": "sternschlau",
+  "version": "4.0.0",
+  "description": "Lernspiel für die bayerische Grundschule, Klasse 1 bis 4",
+  "scripts": {
+    "app": "node build.mjs --app",
+    "build": "node build.mjs",
+    "pruefe": "node tools/pruefe.mjs alle",
+    "papier": "node tools/papier.mjs",
+    "server": "node tools/server.mjs 4174 dist/app /",
+    "pruefe:app": "node tools/app-pruefung.cjs http://localhost:4174/"
+  },
+  "dependencies": {
+    "@fontsource-variable/grandstander": "^5.3.1",
+    "@fontsource/andika": "^5.3.1",
+    "@fontsource/playwrite-de-grund": "^5.3.1",
+    "@fontsource/playwrite-de-sas": "^5.3.1",
+    "@iconify-json/fluent-emoji": "^1.2.7",
+    "@iconify-json/fluent-emoji-flat": "^1.2.6",
+    "esbuild": "^0.28.2",
+    "preact": "^10.27.2",
+    "three": "^0.180.0"
+  },
+  "type": "module",
+  "private": true
+}

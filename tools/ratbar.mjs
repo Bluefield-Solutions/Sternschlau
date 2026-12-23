@@ -1,0 +1,6 @@
+// Misst, ob die richtige Antwort an ihrer Länge zu erkennen ist: node tools/ratbar.mjs
+import fs from 'node:fs'; const W = new URL('../src/content/', import.meta.url); const { zufall } = await import('../src/core/zufall.js'); const aus = []; let N = 0, L = 0, E = 0;
+const glatt = s => String(s).replace(/[*:~_]/g, '');
+for (const f of fs.readdirSync(W).filter(x => /^k\d-/.test(x)).sort()) { const d = (await import(new URL(f, W))).default; for (const k of d) { let n = 0, l = 0, e = 0; const bsp = []; const nimm = a => { if (a.t !== 'wahl' || !a.a?.every(x => typeof x === 'string' && glatt(x).length > 9)) return; const r = glatt(a.fest ? a.a[a.r] : a.a[0]); const o = a.a.map(glatt).filter(x => x !== r); if (!o.length) return; n++; e += 1 / a.a.length; if (o.every(x => r.length > x.length * 1.18)) { l++; bsp.push(a.f?.slice(0, 50)); } };
+  for (const a of [...k.ueben, ...k.probe]) if (!a.gen) nimm(a); else for (let i = 0; i < 3; i++) nimm(a.gen(zufall(i * 77 + 5))); N += n; L += l; E += e; if (n >= 6 && l / n > .45) aus.push([k.id, l, n, Math.round(l / n * 100)]); } }
+console.log(`${N} Auswahlaufgaben mit längeren Antworten, richtige ist deutlich die längste: ${L} (${Math.round(L / N * 100)} %), Zufall wäre etwa ${Math.round(E / N * 100)} %`); aus.sort((a, b) => b[3] - a[3]).forEach(x => console.log(x.join(' ')));

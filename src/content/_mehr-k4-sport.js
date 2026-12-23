@@ -1,0 +1,19 @@
+// Ergänzungen zu k4-sport.js: Kapitel-ID → { ueben: […], probe: […] }, wird hinten angehängt.
+export default {
+  'k4-sport-ausdauer-4': {
+    ueben: [
+      { s: 1, t: 'klatschen', f: 'Rope Skipping im Takt: Schlusssprung, Schlusssprung, Wech-sel-schritt! Klopf den Rhythmus nach.', werte: '4 4 8 8 4', tempo: 100, tipp: 'Zwei lange Schläge, dann kurz, kurz, lang.', e: 'Lang, lang, kurz, kurz, lang. Wer den Takt im Ohr hat, trifft auch das Seil im richtigen Moment.' },
+      { s: 1, t: 'bewegen', f: 'Üb die Sprint-Arme! Bleib dabei auf der Stelle stehen.', dauer: 30, schritte: ['Stell einen Fuß nach vorn und beug dich leicht vor.', 'Winkle beide Arme an.', 'Schwing die Arme neben dem Körper vor und zurück, erst langsam, dann schnell.'], tipp: 'Die Arme schwingen nach vorn und hinten, nicht quer vor dem Bauch.', e: 'Kräftige Arme helfen den Beinen. Auch das macht dich beim Sprint schneller.' },
+      { s: 1, t: 'suchgitter', f: 'Welches Sportwort ist gemeint? Such es im Gitter.', woerter: ['KREIS', 'GASSE', 'SPRINT', 'MATTE'], hinweise: ['Beim Tanzen fassen sich alle rundherum an den Händen.', 'Zwei Reihen stehen sich gegenüber.', 'kurze Strecke, volles Tempo', 'liegt beim Turnen unter dem Gerät'], tipp: 'Zwei Wörter gehören zum Tanzen, eines zum Laufen, eines zum Turnen.', e: 'Kreis und Gasse sind Aufstellungen beim Tanzen. Den Sprint läufst du, und die Matte macht das Turnen sicherer.' },
+    ],
+  },
+  'k4-sport-rettung-4': {
+    ueben: [
+      { s: 1, t: 'ausmalen', f: 'Welche Flagge weht am Strand? Male jedes Feld in der Farbe der Flagge an: **rot** oder **gelb**.', farben: ['rot', 'gelb'], felder: [['Badeverbot für alle', 'rot'], ['nur für gute Schwimmer', 'gelb'], ['Niemand darf hinein', 'rot'], ['Wer kaum schwimmen kann, bleibt draußen', 'gelb']], tipp: 'Denk an die Ampel: Welche Farbe heißt für alle Stopp?', e: 'Rot heißt Badeverbot für alle. Gelb heißt: Nur wer gut schwimmen kann, darf vorsichtig hinein.' },
+      { s: 1, t: 'bewegen', f: 'Skigymnastik ohne Ski! Bleib auf der Stelle.', dauer: 40, schritte: ['**Pflug**: Beug die Knie. Dreh die Zehen zueinander und die Fersen auseinander.', '**Treppenschritt**: Geh mit kleinen Schritten seitlich, als ginge es bergauf. Dann zurück.', 'Geh tief in die Hocke wie bei der Schussfahrt und steh langsam wieder auf.'], tipp: 'Oberkörper leicht nach vorn, Hände vor dem Körper. So bleibst du im Gleichgewicht.', e: 'Pflug zum Bremsen, Treppenschritt zum Hochsteigen. Deine Beine sind bereit für den Schnee.' },
+      { s: 1, t: 'ordnen', f: 'Du bist weit draußen und hast keine Kraft mehr. Ordne, was du tust.', reihe: ['ruhig bleiben', 'auf den Rücken legen, Arme und Beine ausbreiten', 'rufen und winken', 'mit einem Helfer ans Ufer schwimmen'], tipp: 'Zuerst dein Kopf, dann dein Körper, dann die anderen.', e: 'Ruhe spart Kraft und Luft. Auf dem Rücken trägt dich das Wasser, bis jemand kommt.' },
+      { s: 2, t: 'einstellen', f: 'Wie dick soll das Eis auf einem See mindestens sein, bevor er freigegeben wird? Stell das Lineal ein!', geraet: 'lineal', bis: 20, schritt: 1, ziel: 15, tipp: 'Es ist ungefähr so viel, wie deine ganze Hand lang ist.', e: 'Mindestens 15 cm! Und auch dann gehst du nur aufs Eis, wenn es freigegeben ist, und nie allein.' },
+      { s: 3, t: 'paare', f: 'Warum macht man das so? Verbinde Rettungsregel und Begründung.', paare: [['flach auf das Eis legen', 'Das Gewicht verteilt sich auf mehr Fläche.'], ['eine Leiter hinüberschieben', 'Die Helfer müssen nicht nah ans Loch.'], ['nasse Kleidung ausziehen', 'Der Körper kühlt sonst weiter aus.'], ['schräg zum Ufer schwimmen', 'Gegen die Strömung verliert man nur Kraft.']], tipp: 'Zwei Regeln gelten für dünnes Eis, eine für danach und eine für den Fluss.', e: 'Wer den Grund kennt, vergisst die Regel nicht so leicht.' },
+    ],
+  },
+};

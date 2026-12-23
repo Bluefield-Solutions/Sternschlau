@@ -1,0 +1,649 @@
+{
+ "koerper": [
+  "Kopf",
+  "Hals",
+  "Schulter",
+  "Brust",
+  "Bauch",
+  "Arm",
+  "Ellenbogen",
+  "Hand",
+  "Finger",
+  "Bein",
+  "Knie",
+  "Fuß"
+ ],
+ "gesicht": [
+  "Haare",
+  "Stirn",
+  "Auge",
+  "Augenbraue",
+  "Nase",
+  "Wange",
+  "Ohr",
+  "Mund",
+  "Kinn"
+ ],
+ "sinne": [
+  "Auge",
+  "Ohr",
+  "Nase",
+  "Zunge",
+  "Haut"
+ ],
+ "gebiss": [
+  "Schneidezahn",
+  "Eckzahn",
+  "Backenzahn"
+ ],
+ "auge-aussen": [
+  "Augenbraue",
+  "Augenlid",
+  "Wimpern",
+  "Iris",
+  "Pupille",
+  "Lederhaut"
+ ],
+ "auge": [
+  "Hornhaut",
+  "Pupille",
+  "Iris",
+  "Linse",
+  "Glaskörper",
+  "Netzhaut",
+  "Sehnerv"
+ ],
+ "ohr": [
+  "Ohrmuschel",
+  "Gehörgang",
+  "Trommelfell",
+  "Gehörknöchelchen",
+  "Schnecke",
+  "Hörnerv"
+ ],
+ "skelett": [
+  "Schädel",
+  "Wirbelsäule",
+  "Rippen",
+  "Schulterblatt",
+  "Becken",
+  "Oberarmknochen",
+  "Oberschenkelknochen",
+  "Kniescheibe"
+ ],
+ "verdauung": [
+  "Mund",
+  "Speiseröhre",
+  "Magen",
+  "Dünndarm",
+  "Dickdarm",
+  "After"
+ ],
+ "apfel": [
+  "Stiel",
+  "Schale",
+  "Fruchtfleisch",
+  "Kerngehäuse",
+  "Kern",
+  "Blütenrest"
+ ],
+ "tulpe": [
+  "Blüte",
+  "Stängel",
+  "Blatt",
+  "Zwiebel",
+  "Wurzel"
+ ],
+ "fruehblueher": [
+  "Schneeglöckchen",
+  "Krokus",
+  "Tulpe",
+  "Narzisse",
+  "Märzenbecher"
+ ],
+ "bluete": [
+  "Kronblatt",
+  "Kelchblatt",
+  "Staubblatt",
+  "Stempel",
+  "Fruchtknoten",
+  "Blütenstiel"
+ ],
+ "kirsche": [
+  "Knospe",
+  "Blüte",
+  "unreife Frucht",
+  "reife Kirsche"
+ ],
+ "bohne": [
+  "Samen",
+  "Wurzel",
+  "Keimstängel",
+  "Keimblätter",
+  "Laubblätter"
+ ],
+ "baum": [
+  "Krone",
+  "Ast",
+  "Zweig",
+  "Blatt",
+  "Stamm",
+  "Rinde",
+  "Wurzel"
+ ],
+ "blaetter": [
+  "Eiche",
+  "Buche",
+  "Ahorn",
+  "Kastanie",
+  "Linde",
+  "Birke",
+  "Fichte",
+  "Kiefer"
+ ],
+ "wald": [
+  "Baumschicht",
+  "Strauchschicht",
+  "Krautschicht",
+  "Moosschicht",
+  "Wurzelschicht"
+ ],
+ "pilz": [
+  "Hut",
+  "Lamellen",
+  "Stiel",
+  "Ring",
+  "Knolle",
+  "Pilzgeflecht"
+ ],
+ "wiese": [
+  "Schmetterling",
+  "Biene",
+  "Heuschrecke",
+  "Schnecke",
+  "Regenwurm",
+  "Maulwurf",
+  "Löwenzahn",
+  "Gänseblümchen"
+ ],
+ "hecke": [
+  "Igel",
+  "Amsel",
+  "Zauneidechse",
+  "Haselnuss",
+  "Heckenrose",
+  "Schlehe",
+  "Marienkäfer"
+ ],
+ "teich": [
+  "Seerose",
+  "Schilf",
+  "Rohrkolben",
+  "Frosch",
+  "Libelle",
+  "Stockente",
+  "Karpfen",
+  "Wasserläufer"
+ ],
+ "igel": [
+  "Stacheln",
+  "Schnauze",
+  "Auge",
+  "Ohr",
+  "Pfote",
+  "Bauch"
+ ],
+ "katze": [
+  "Ohr",
+  "Auge",
+  "Schnurrhaare",
+  "Fell",
+  "Pfote",
+  "Krallen",
+  "Schwanz"
+ ],
+ "vogel": [
+  "Schnabel",
+  "Auge",
+  "Flügel",
+  "Schwanz",
+  "Brust",
+  "Bein",
+  "Kralle"
+ ],
+ "frosch": [
+  "Laich",
+  "Kaulquappe",
+  "Kaulquappe mit Hinterbeinen",
+  "Kaulquappe mit Vorderbeinen",
+  "Jungfrosch",
+  "Frosch"
+ ],
+ "schmetterling": [
+  "Ei",
+  "Raupe",
+  "Puppe",
+  "Schmetterling"
+ ],
+ "biene": [
+  "Kopf",
+  "Fühler",
+  "Auge",
+  "Brust",
+  "Flügel",
+  "Hinterleib",
+  "Bein"
+ ],
+ "getreide": [
+  "Weizen",
+  "Roggen",
+  "Gerste",
+  "Hafer"
+ ],
+ "kartoffel": [
+  "Blüte",
+  "Laubblatt",
+  "Stängel",
+  "Mutterknolle",
+  "Tochterknolle",
+  "Wurzel"
+ ],
+ "jahreskreis": [
+  "Januar",
+  "Februar",
+  "März",
+  "April",
+  "Mai",
+  "Juni",
+  "Juli",
+  "August",
+  "September",
+  "Oktober",
+  "November",
+  "Dezember"
+ ],
+ "ernaehrung": [
+  "Getränke",
+  "Gemüse und Obst",
+  "Getreide und Kartoffeln",
+  "Milch, Käse, Fisch, Fleisch und Eier",
+  "Fette und Öle",
+  "Süßes und Knabberzeug"
+ ],
+ "strasse": [
+  "Fahrbahn",
+  "Gehweg",
+  "Radweg",
+  "Zebrastreifen",
+  "Ampel",
+  "Bordstein"
+ ],
+ "verkehrszeichen": [
+  "Halt! Vorfahrt gewähren",
+  "Vorfahrt gewähren",
+  "Vorfahrtstraße",
+  "Vorfahrt",
+  "Fußgängerüberweg",
+  "Radweg",
+  "Gehweg",
+  "Gemeinsamer Geh- und Radweg",
+  "Verbot der Einfahrt",
+  "Verbot für Radverkehr"
+ ],
+ "fahrrad": [
+  "Klingel",
+  "Lenker",
+  "Scheinwerfer",
+  "Rücklicht",
+  "Handbremse",
+  "Pedal",
+  "Kette",
+  "Sattel",
+  "Speichenreflektor",
+  "Schutzblech"
+ ],
+ "kerze": [
+  "Flamme",
+  "Docht",
+  "Wachs",
+  "flüssiges Wachs"
+ ],
+ "feuerdreieck": [
+  "Brennstoff",
+  "Sauerstoff",
+  "Zündtemperatur"
+ ],
+ "stromkreis": [
+  "Batterie",
+  "Pluspol",
+  "Minuspol",
+  "Leitung",
+  "Schalter",
+  "Glühlampe",
+  "Fassung"
+ ],
+ "gluehlampe": [
+  "Glaskolben",
+  "Glühdraht",
+  "Haltedraht",
+  "Gewinde",
+  "Fußkontakt"
+ ],
+ "wasserkreislauf": [
+  "Verdunstung",
+  "Wolkenbildung",
+  "Niederschlag",
+  "Versickerung",
+  "Grundwasser",
+  "Fluss",
+  "Meer"
+ ],
+ "wasserwerk": [
+  "Brunnen",
+  "Wasserwerk",
+  "Hochbehälter",
+  "Rohrnetz",
+  "Haushalt"
+ ],
+ "klaeranlage": [
+  "Rechen",
+  "Sandfang",
+  "Vorklärbecken",
+  "Belebungsbecken",
+  "Nachklärbecken",
+  "Bach"
+ ],
+ "aggregat": [
+  "Eis",
+  "Wasser",
+  "Wasserdampf",
+  "schmelzen",
+  "gefrieren",
+  "verdunsten",
+  "kondensieren"
+ ],
+ "windrose": [
+  "Norden",
+  "Nordosten",
+  "Osten",
+  "Südosten",
+  "Süden",
+  "Südwesten",
+  "Westen",
+  "Nordwesten"
+ ],
+ "bayern": [
+  "Oberbayern",
+  "Niederbayern",
+  "Oberpfalz",
+  "Oberfranken",
+  "Mittelfranken",
+  "Unterfranken",
+  "Schwaben"
+ ],
+ "bayern-staedte": [
+  "München",
+  "Nürnberg",
+  "Augsburg",
+  "Regensburg",
+  "Würzburg",
+  "Bayreuth",
+  "Ansbach",
+  "Landshut",
+  "Passau",
+  "Ingolstadt"
+ ],
+ "bayern-fluesse": [
+  "Donau",
+  "Isar",
+  "Inn",
+  "Lech",
+  "Main",
+  "Altmühl",
+  "Naab",
+  "Iller"
+ ],
+ "deutschland": [
+  "Bayern",
+  "Baden-Württemberg",
+  "Hessen",
+  "Thüringen",
+  "Sachsen",
+  "Rheinland-Pfalz",
+  "Saarland",
+  "Nordrhein-Westfalen",
+  "Niedersachsen",
+  "Sachsen-Anhalt",
+  "Brandenburg",
+  "Berlin",
+  "Mecklenburg-Vorpommern",
+  "Schleswig-Holstein",
+  "Hamburg",
+  "Bremen"
+ ],
+ "nachbarn": [
+  "Dänemark",
+  "Polen",
+  "Tschechien",
+  "Österreich",
+  "Schweiz",
+  "Frankreich",
+  "Luxemburg",
+  "Belgien",
+  "Niederlande"
+ ],
+ "ortsplan": [
+  "Kirche",
+  "Schule",
+  "Rathaus",
+  "Spielplatz",
+  "Bahnhof",
+  "Fluss",
+  "Wald",
+  "Brücke"
+ ],
+ "kartenzeichen": [
+  "Kirche",
+  "Burg",
+  "Laubwald",
+  "Nadelwald",
+  "Wiese",
+  "Bahnlinie",
+  "Autobahn",
+  "Gewässer"
+ ],
+ "hoehenlinien": [
+  "Gipfel",
+  "steiler Hang",
+  "flacher Hang",
+  "Höhenlinie",
+  "Tal"
+ ],
+ "bruecken": [
+  "Balkenbrücke",
+  "Bogenbrücke",
+  "Hängebrücke",
+  "Fachwerkbrücke"
+ ],
+ "werkzeug": [
+  "Hammer",
+  "Säge",
+  "Zange",
+  "Schraubendreher",
+  "Bohrer",
+  "Feile",
+  "Schraubzwinge",
+  "Holzleim"
+ ],
+ "instrumente-streich": [
+  "Geige",
+  "Bratsche",
+  "Cello",
+  "Kontrabass",
+  "Harfe",
+  "Gitarre"
+ ],
+ "instrumente-blas": [
+  "Blockflöte",
+  "Querflöte",
+  "Klarinette",
+  "Trompete",
+  "Posaune",
+  "Horn",
+  "Tuba"
+ ],
+ "instrumente-schlag": [
+  "Pauke",
+  "Trommel",
+  "Triangel",
+  "Becken",
+  "Xylophon",
+  "Klanghölzer",
+  "Rassel",
+  "Tamburin"
+ ],
+ "geige": [
+  "Schnecke",
+  "Wirbel",
+  "Griffbrett",
+  "Saite",
+  "Steg",
+  "F-Loch",
+  "Bogen"
+ ],
+ "noten-tafel": [
+  "ganze Note",
+  "halbe Note",
+  "Viertelnote",
+  "Achtelnote",
+  "Viertelpause"
+ ],
+ "farbkreis": [
+  "Gelb",
+  "Orange",
+  "Rot",
+  "Violett",
+  "Blau",
+  "Grün"
+ ],
+ "feste": [
+  "Advent",
+  "Weihnachten",
+  "Fastenzeit",
+  "Ostern",
+  "Pfingsten",
+  "Erntedank"
+ ],
+ "kirche": [
+  "Altar",
+  "Kreuz",
+  "Taufbecken",
+  "Osterkerze",
+  "Orgel",
+  "Kirchenbank",
+  "Kirchenfenster",
+  "Ambo"
+ ],
+ "moschee-synagoge": [
+  "Kirche",
+  "Moschee",
+  "Synagoge",
+  "Kirchturm",
+  "Minarett",
+  "Davidstern"
+ ],
+ "computer": [
+  "Bildschirm",
+  "Tastatur",
+  "Maus",
+  "Drucker",
+  "Kopfhörer",
+  "Lautsprecher"
+ ],
+ "pupille": [
+  "enge Pupille",
+  "weite Pupille",
+  "Iris (hell)",
+  "Iris (dunkel)"
+ ],
+ "weltkarte": [
+  "Europa",
+  "Asien",
+  "Afrika",
+  "Nordamerika",
+  "Südamerika",
+  "Australien (Ozeanien)",
+  "Antarktis",
+  "Atlantischer Ozean",
+  "Pazifischer Ozean",
+  "Indischer Ozean"
+ ],
+ "marienkaefer": [
+  "Eier",
+  "Larve",
+  "Puppe",
+  "Käfer"
+ ],
+ "toterwinkel": [
+  "Lkw",
+  "toter Winkel",
+  "Kind in Gefahr",
+  "sicherer Platz"
+ ],
+ "linksabbiegen": [
+  "Umschauen",
+  "Handzeichen links",
+  "zur Fahrbahnmitte einordnen",
+  "Gegenverkehr durchlassen",
+  "in weitem Bogen abbiegen"
+ ],
+ "sehvorgang": [
+  "Gegenstand",
+  "Lichtstrahlen",
+  "Linse",
+  "Netzhaut mit Bild",
+  "Sehnerv",
+  "Gehirn"
+ ],
+ "taeuschung": [
+  "obere Linie",
+  "untere Linie",
+  "linker Kreis",
+  "rechter Kreis"
+ ],
+ "schaltplan": [
+  "Batterie",
+  "Schalter",
+  "Lampe",
+  "Leitung"
+ ],
+ "wippe": [
+  "Drehpunkt",
+  "Kraftarm",
+  "Lastarm",
+  "Last"
+ ],
+ "zahnraeder": [
+  "großes Zahnrad",
+  "kleines Zahnrad",
+  "Zahn",
+  "Achse"
+ ],
+ "papierprofile": [
+  "Winkelprofil",
+  "U-Profil",
+  "Zickzackprofil",
+  "Rundprofil"
+ ],
+ "hundesprache": [
+  "freundlich",
+  "ängstlich",
+  "drohend"
+ ],
+ "ei-stempel": [
+  "Haltung",
+  "Land",
+  "Bundesland",
+  "Betrieb"
+ ]
+}

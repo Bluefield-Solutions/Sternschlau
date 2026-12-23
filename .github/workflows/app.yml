@@ -1,0 +1,43 @@
+# Prüft die Inhalte und baut die App, bei jedem Push auf main.
+# Ist das Repository öffentlich, stellt der Lauf sie zusätzlich über GitHub Pages bereit.
+# Dafür einmalig nötig: Settings → Pages → Source = „GitHub Actions“. Die Adresse steht danach im Lauf unter „bereitstellen“.
+name: App
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Inhalte prüfen
+        run: npm run pruefe
+      - name: App bauen
+        run: npm run app
+      - uses: actions/upload-pages-artifact@v3
+        if: ${{ !github.event.repository.private }}
+        with:
+          path: dist/app
+  bereitstellen:
+    needs: bauen
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4

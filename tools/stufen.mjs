@@ -1,0 +1,6 @@
+// Zählt je Fach und Klasse, wie viele Aufgaben jede Übungsstufe hat (gen zählt 4). node tools/stufen.mjs [fach] listet dünne Stufen auf.
+import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
+const dir = path.resolve(import.meta.dirname, '../src/content') + '/'; const { PLAN } = await import(pathToFileURL(dir + 'plan.js')); const fach = process.argv[2]; const z = {}, inh = {}, duenn = [];
+for (const f of fs.readdirSync(dir).filter(f => /^k\d.*\.js$/.test(f) && (!fach || f.includes(fach)))) { try { const d = (await import(pathToFileURL(dir + f))).default; for (const x of Array.isArray(d) ? d : Object.values(d)) if (x?.id) inh[x.id] = x; } catch (e) { console.log(f, e.message); } }
+for (const p of PLAN) { const x = inh[p.id]; if (!x) continue; const je = [1, 2, 3].map(s => x.ueben.filter(u => (u.s || 1) === s).reduce((a, u) => a + (u.gen ? 4 : 1), 0)); const q = (z[p.fach + ' ' + p.k] ??= [0, 0, 0, 0]); je.forEach(n => { q[0]++; if (n <= 8) q[1]++; if (n < 12) q[2]++; q[3] += Math.max(0, 12 - n); }); if (je.some(n => n < 12)) duenn.push(`${p.id}: ${je.join(' / ')}`); }
+console.log('Fach Klasse   Stufen  ≤8  <12  fehlen bis 12'); for (const [k, v] of Object.entries(z).sort()) console.log(k.padEnd(14), v.join('\t')); if (fach) console.log('\n' + duenn.join('\n'));
