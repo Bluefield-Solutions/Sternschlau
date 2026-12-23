@@ -18,7 +18,7 @@ def kurz(l):  # Die Vorlage steht vor jedem Satz. Nur ihre letzten Bilder werden
     zeit['dekodieren'] += time.time() - q; return W, sr
 st.decode = kurz; ohr = WhisperModel(os.environ.get('WHISPER', 'small'), device='cpu', compute_type='int8', cpu_threads=os.cpu_count())
 def norm(t, l):
-    t = unicodedata.normalize('NFC', t).lower(); t = re.sub(r'(\d+):(\d\d)', r'\1 uhr \2', t).replace('€', ' euro ').replace('+', ' plus ').replace('=', ' gleich ').replace('−', ' minus ').replace('%', ' prozent ').replace('ß', 'ss'); t = re.sub(r'(?<=\d)[.\s](?=\d{3}\b)', '', t)
+    t = unicodedata.normalize('NFC', t).lower(); t = re.sub(r'(\d+):(\d\d)', r'\1 uhr \2', t).replace('€', ' euro ').replace('+', ' plus ').replace('=', ' gleich ').replace('−', ' minus ').replace('>', ' größer als ').replace('<', ' kleiner als ').replace('%', ' prozent ').replace('ß', 'ss'); t = re.sub(r'(?<=\d)\s*[-–]\s*(?=\d)', ' minus ', t); t = re.sub(r'(?<=\d)\s*[x×·*]\s*(?=\d)', ' mal ', t); t = re.sub(r'(?<=\d)[.\s](?=\d{3}\b)', '', t)
     t = re.sub(r'\d+', lambda x: ' ' + num2words(int(x[0]), lang=l) + ' ', t).replace('ß', 'ss'); return re.sub(r'[^a-zäöü]', '', t.replace('einhundert', 'hundert').replace('eintausend', 'tausend'))
 def abstand(a, b):
     v = list(range(len(b) + 1))

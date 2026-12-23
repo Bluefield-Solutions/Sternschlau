@@ -4,7 +4,7 @@ import fs from 'node:fs'; import path from 'node:path'; import { pathToFileURL }
 const W = path.resolve(import.meta.dirname, '../..') + '/', S = W + 'src/'; const [KL, RUNDEN, AUS] = [(process.argv[2] || '1,2,3,4').split(',').map(Number), +(process.argv[3] || 12), process.argv[4] || W + 'tmp/stimme.json'];
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} }; globalThis.Path2D ??= class { addPath() {} moveTo() {} lineTo() {} arc() {} ellipse() {} rect() {} roundRect() {} quadraticCurveTo() {} bezierCurveTo() {} closePath() {} arcTo() {} };
 const lade = f => import(pathToFileURL(S + f)); const { bereite, loesung } = await lade('core/aufgabe.js'), { sprechtext } = await lade('core/sprache.js'), { saetze, schluessel } = await lade('core/tonstimme.js'), { saatFuer } = await lade('core/zufall.js');
-const { laut } = await import(pathToFileURL(import.meta.dirname + '/laut.mjs')); const M = new Map(); const auf = (paket, t, l = 'de') => { for (const s of saetze(sprechtext(t ?? '', l))) { const n = s.replace(/\s+/g, ' ').trim(); const k = l + '|' + n; const e = M.get(k) || { s: n, l, p: new Set() }; e.p.add(paket); M.set(k, e); } };
+const { laut } = await import(pathToFileURL(import.meta.dirname + '/laut.mjs')); const M = new Map(); const auf = (paket, t, l = 'de') => { for (const s of saetze(sprechtext(t ?? '', l))) { const n = s.replace(/\s+/g, ' ').trim(); const k = schluessel(n, l); const e = M.get(k) || { s: n, l, p: new Set() }; e.p.add(paket); M.set(k, e); } };
 const nurBild = t => /^\s*(:[a-z0-9-]+:\s*)+$/.test(String(t));
 
 // ---------- Oberfläche: feste Texte aus den Vorlese-Aufrufen ----------
@@ -19,6 +19,7 @@ const buendel = async (f, namen) => { const r = await build({ stdin: { contents:
 const extra = fs.existsSync(import.meta.dirname + '/zusatz.mjs') ? (await import(pathToFileURL(import.meta.dirname + '/zusatz.mjs'))).default : null; if (extra) await extra({ auf, lade, buendel, liste, KL, W, S, fs, strings });
 
 // ---------- Kapitel ----------
+const { PLAN } = await lade('content/plan.js');
 function teile(a) {
   const l = [[a.sag || a.f || '', 'de']]; if (a.sagEn) l.push([a.sagEn, 'en']); const q = a.en ? 'en' : 'de'; const an = t => t.filter(x => !nurBild(x)).forEach(x => l.push([String(x) + '.', q]));
   if (!(a.lies || (a.sag && a.sagEn))) {
@@ -26,14 +27,16 @@ function teile(a) {
     if (a.t === 'wahl' || a.t === 'mehrfach') an(a.liste); else if (a.t === 'wahrfalsch') an(a.aussagen.map(x => x[0])); else if (a.t === 'luecke') l.push([a.teile.map(x => (x.r ? ' … ' : x)).join(''), q]); else if (a.t === 'ordnen' && !a.quer) an(a.liste); else if (a.t === 'markieren') l.push([a.teile.map(x => x.w + (x.nach || '')).join(' '), q]);
     else if (a.t === 'bewegen' && a.schritte) a.schritte.forEach(x => l.push([x + '.', 'de'])); else if (a.t === 'zeichnen' && a.kriterien) l.push([a.kriterien.join('. ') + '.', 'de']);
   }
-  if (a.hoer) l.push([a.hoer, 'de']); if (a.hoerEn) l.push([a.hoerEn, 'en']); if (a.t === 'diktat') l.push([a.w, q]); if (a.t === 'sprechen' && a.satz) l.push([a.satz, q]); if (a.t === 'klatschen' && a.silben) l.push([a.silben.replace(/-/g, ''), 'de']);
+  // Einzelne Kärtchen und Antworten, die beim Antippen vorgelesen werden
+  for (const x of [a.liste, a.aussagen?.map(x => x[0]), a.gruppen && [...Object.values(a.gruppen).flat(), ...Object.keys(a.gruppen)], a.paare?.flat(), a.felder?.map?.(x => Array.isArray(x) ? x[0] : x), a.dinge, a.woerter].flat()) if (typeof x === 'string' && !nurBild(x)) l.push([x, q]);
+  if (a.hoer) l.push([a.hoer, 'de']); if (a.hoerEn) l.push([a.hoerEn, 'en']); if (a.t === 'diktat') { l.push([a.w, q]); const w = a.w.split(/\s+/); for (let i = 0; i < w.length; i += 3) l.push([w.slice(i, i + 3).join(' '), q]); } if (a.t === 'sprechen' && a.satz) l.push([a.satz, q]); if (a.t === 'klatschen' && a.silben) l.push([a.silben.replace(/-/g, ''), 'de']);
   if (a.tipp) l.push([a.tipp, 'de']); for (const x of Object.values(a.falsch || {})) if (typeof x === 'string') l.push([x, 'de']); if (a.e) l.push([a.e, 'de']);
-  if (!['schreiben', 'spur', 'sprechen'].includes(a.t) && !(a.e && a.e.includes(String(loesung(a))))) l.push([String(loesung(a)).replace(/\n/g, '. ') + '.', 'de']); return l;
+  if (!['spur', 'sprechen'].includes(a.t) && !(a.t === 'wahl' && a.e && a.e.includes(String(loesung(a))))) l.push([String(loesung(a)).replace(/\n/g, '. ') + '.', 'de']); return l;
 }
 const ohneNr = t => t.replace(/^\*\*\d+[.)]\*\*\s*/, '').replace(/^(\*\*)?\d+[.)]\s+(?!Tag)/, '$1'); const text = x => (typeof x === 'string' ? x : x.text); let fehler = 0;
 for (const f of fs.readdirSync(S + 'content').filter(f => /^k\d-\w+\.js$/.test(f) && KL.includes(+f[1]))) {
   const fach = f.slice(3, -3); for (const k of (await lade('content/' + f)).default) {
-    auf(k.id, k.titel + '.'); auf(k.id, k.kurz + '.'); auf(k.id, k.titel);
+    const plan = PLAN.find(x => x.id === k.id); auf(k.id, k.titel); auf(k.id, k.kurz + '.'); if (plan) auf(k.id, plan.titel + '.'); (k.ziele || []).forEach(x => auf(k.id, x));
     for (const c of k.lernen || []) {
       if (c.t === 'frage') { for (const [t, l] of teile(bereite(c.item, 7, fach))) auf(k.id, t, l); continue; }
       for (const x of [c.titel, c.text, c.merke && 'Merke dir: ' + c.merke, c.sag, c.frage, c.vis?.v === 'zitat' && c.vis.text, c.material && 'Du brauchst: ' + c.material.join(', ') + '.', ...(c.schritte || []).flatMap(x => [text(x), ohneNr(text(x))]), ...(c.zeige || []).flatMap(z => [z[0] + '.', z[1]])]) if (x) auf(k.id, x);

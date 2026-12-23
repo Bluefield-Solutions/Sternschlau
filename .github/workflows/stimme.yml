@@ -1,5 +1,5 @@
 # Spricht die Vorlesesätze mit der eigenen Stimme ein. Startet, wenn tools/stimme/auftrag.json auf dem Zweig „stimme“ geändert wird.
-# Ergebnis: eine Datei <name>.tar mit allen Aufnahmen in der Ablage „stimme-lager“ (Releases). Probeläufe bleiben nur als Anhang am Lauf.
+# Ergebnis in der Ablage „stimme-lager“ (Releases): <name>.tar mit allen Aufnahmen, dazu Liste, Prüfbericht und eine kleine Stichprobe. Ein Probelauf legt nur die Stichprobe ab.
 name: Stimme
 on:
   push:
@@ -105,7 +105,7 @@ jobs:
           retention-days: 14
   ablegen:
     needs: [vorbereiten, sprechen]
-    if: ${{ !cancelled() && needs.vorbereiten.outputs.probe == '0' && needs.vorbereiten.outputs.anzahl != '0' }}
+    if: ${{ !cancelled() && needs.vorbereiten.outputs.anzahl != '0' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -123,8 +123,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           NAME: ${{ needs.vorbereiten.outputs.name }}-${{ github.run_number }}
+          PROBE: ${{ needs.vorbereiten.outputs.probe }}
         run: |
-          cat ton/bericht-*.jsonl > "$NAME-bericht.jsonl"; cat ton/stand-*.json || true
-          (cd ton && find . -name '*.ogg' -printf '%f\n' | sort | tar -cf "../$NAME.tar" -T -); ls -la "$NAME.tar"; mv liste-ganz.json "$NAME-liste.json"
+          cat ton/bericht-*.jsonl > "$NAME-bericht.jsonl"; cat ton/stand-*.json || true; mv liste-ganz.json "$NAME-liste.json"
+          (cd ton && find . -name '*.ogg' -printf '%f\n' | sort > ../alle.txt; shuf -n 240 --random-source=<(yes) ../alle.txt | tar -czf "../$NAME-stichprobe.tgz" -T -; [ "$PROBE" = 1 ] || tar -cf "../$NAME.tar" -T ../alle.txt); wc -l alle.txt; ls -la "$NAME"*
           gh release view stimme-lager > /dev/null 2>&1 || gh release create stimme-lager --latest=false --target "$GITHUB_SHA" -t 'Eingesprochene Stimme' -n 'Aufnahmen der Vorlesestimme. Die App holt sie beim Bauen, von Hand ist nichts zu tun.'
-          gh release upload stimme-lager "$NAME.tar" "$NAME-liste.json" "$NAME-bericht.jsonl"
+          gh release upload stimme-lager "$NAME"*

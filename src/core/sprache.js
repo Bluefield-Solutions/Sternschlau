@@ -22,7 +22,7 @@ export function sprechtext(t, lang = 'de') {
     s = s.replace(/(^|[^-\p{L}])Can(s?)(?![-\p{L}])/gu, '$1Dschan$2'); // Vorname, sonst liest die Stimme „kann“
     s = s.replace(/(\d[\d\s\u202f]*),(\d\d)\s*€/g, (_, a, b) => `${a.trim()} Euro ${+b ? +b : ''}`).replace(/€/g, ' Euro').replace(/(\d)[\s\u202f](?=\d{3}(\D|$))/g, '$1').replace(/_{2,}/g, ' wie viel ').replace(/(\d|\))\s*[·×*]\s*/g, '$1 mal ').replace(/(\d)\s*:\s*(?=\d)/g, (m, a, i, g) => (/uhr|\d\d:\d\d/i.test(g.slice(Math.max(0, i - 2), i + 14)) && /\d\s*:\s*\d\d(\s*Uhr)/.test(g.slice(i)) ? a + ' Uhr ' : a + ' geteilt durch ')).replace(/Uhr (\d\d) Uhr/g, 'Uhr $1')
       .replace(/(\d|\s)\s*[−–-]\s*(?=\d)/g, '$1 minus ').replace(/\+/g, ' plus ').replace(/=/g, ' gleich ').replace(/(^|[\s,(„])<(?=[\s,)“.?]|$)/g, '$1 kleiner als ').replace(/(^|[\s,(„])>(?=[\s,)“.?]|$)/g, '$1 größer als ').replace(/½/g, 'ein halb').replace(/¼/g, 'ein viertel').replace(/¾/g, 'drei viertel')
-      .replace(/(\d)\s*km\b/g, '$1 Kilometer').replace(/(\d)\s*cm\b/g, '$1 Zentimeter').replace(/(\d)\s*mm\b/g, '$1 Millimeter').replace(/(\d)\s*m\b/g, '$1 Meter').replace(/(\d)\s*kg\b/g, '$1 Kilogramm').replace(/(\d)\s*g\b/g, '$1 Gramm').replace(/(\d)\s*ml\b/g, '$1 Milliliter').replace(/(\d)\s*l\b/g, '$1 Liter').replace(/(\d)\s*h\b/g, '$1 Stunden').replace(/(\d)\s*min\b/g, '$1 Minuten').replace(/(\d)\s*ct\b/g, '$1 Cent').replace(/\bz\. ?B\./g, 'zum Beispiel').replace(/→/g, ', dann ');
+      .replace(/(\d)\s*km(?![\p{L}\d])/gu, '$1 Kilometer').replace(/(\d)\s*cm(?![\p{L}\d])/gu, '$1 Zentimeter').replace(/(\d)\s*mm(?![\p{L}\d])/gu, '$1 Millimeter').replace(/(\d)\s*m(?![\p{L}\d])/gu, '$1 Meter').replace(/(\d)\s*kg(?![\p{L}\d])/gu, '$1 Kilogramm').replace(/(\d)\s*g(?![\p{L}\d])/gu, '$1 Gramm').replace(/(\d)\s*ml(?![\p{L}\d])/gu, '$1 Milliliter').replace(/(\d)\s*l(?![\p{L}\d])/gu, '$1 Liter').replace(/(\d)\s*h(?![\p{L}\d])/gu, '$1 Stunden').replace(/(\d)\s*min(?![\p{L}\d])/gu, '$1 Minuten').replace(/(\d)\s*ct(?![\p{L}\d])/gu, '$1 Cent').replace(/\bz\. ?B\./g, 'zum Beispiel').replace(/→/g, ', dann ');
   }
   return s.replace(/[„“"]/g, '').replace(/[ \t]+/g, ' ').replace(/\n+/g, '. ').replace(/([.!?:,])\s*\./g, '$1').trim();
 }
@@ -39,10 +39,10 @@ function ohneNamen(s) { const N = Object.values(stand().kinder || {}).flatMap(k 
 export async function sprich(was, lang = 'de') {
   schweig(); const nr = ++lauf; const teile = (Array.isArray(was) ? was : [[was, lang]]).map(([t, l]) => [sprechtext(t, l || 'de'), l || 'de']).filter(x => x[0]); if (!teile.length) return; melde(true);
   if (stimmeQuelle() === 'eigen') tonart('playback'); const eigen = stimmeQuelle() === 'eigen' ? await Promise.all(teile.map(([t, l]) => besorge(saetze(t), l, ohneNamen))) : []; let erster = true;
+  if (globalThis.SPTEST?.stumm) teile.forEach(([t, l], i) => { const fehlt = eigen[i]?.length ? saetze(t).filter((_, q) => !eigen[i][q]) : []; if (fehlt.length) SPTEST.stumm(fehlt, l); });
   for (const [i, [t, l]] of teile.entries()) {
     if (nr !== lauf) return;
     if (eigen[i]?.length) {
-      const fehlt = saetze(t).filter((_, q) => !eigen[i][q]); if (fehlt.length) (globalThis.SPTEST?.stumm ?? (() => {}))(fehlt, l);
       let ging = true; for (const [q, x] of eigen[i].entries()) { if (nr !== lauf) return; if (x) ging = await spiele(x, stand().eltern.tempo / .95, erster ? 0 : q ? .16 : .3); else await perGeraet(saetze(t)[q], l, nr); if (!ging) break; erster = false; }
       if (nr !== lauf) return; if (ging) continue; melde(false); return; // Ton noch nicht freigegeben: vor der ersten Berührung bleibt es still, wie bei jeder anderen Stimme
     }

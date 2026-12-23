@@ -33,7 +33,7 @@ function Versuch({ k }) { const [auf, s] = useState(false); return <div class="k
 function FrageKarte({ k, fach, ctx, seed, fertig, kind }) {
   const a = useMemo(() => bereite(k.item, seed, fach), [k]); const [w, sW] = useState(); const [erg, sE] = useState(null); const [raus, sR] = useState([]); const [tipp, sT] = useState('');
   const pruef = () => { if (erg || !beantwortet(a, w)) return; const e = bewerte(a, w); schweig(); if (!e.ok && !tipp && nochmalOk(a)) { klang('oh'); const t = 'Fast! ' + (a.tipp || 'Schau es dir noch einmal an.'); sT(t); if (a.t === 'wahl') sR([w]); if (ctx.vorlesen) sprich(t); sW(raeumeAuf(a, w, e)); return; }
-    sE(e); klang(e.ok ? 'gut' : 'oh'); fertig(); if (ctx.vorlesen) sprich((e.ok ? 'Richtig! ' : 'Schau mal: ') + (a.e || (e.ok ? '' : 'Richtig ist: ' + loesung(a)))); };
+    sE(e); klang(e.ok ? 'gut' : 'oh'); fertig(); if (ctx.vorlesen) sprich((e.ok ? 'Richtig! ' : a.e ? 'Schau mal. ' : 'So ist es richtig. ') + (a.e || (e.ok ? '' : loesung(a).replace(/\n/g, '. ') + '.'))); };
   if (globalThis.SPTEST) globalThis.SPTEST.jetzt = { a, setz: sW, w }; const bereit = beantwortet(a, w); return <div class="k-frage"><Aufgabe a={a} w={w} setz={sW} zu={!!erg} erg={erg} ctx={{ ...ctx, raus }} weiter={pruef} />{tipp && !erg && <div class="k-rueck tipp" aria-live="polite"><Figur f={kind.figur} stimmung="denk" /><span><T t={tipp} /></span></div>}{!erg ? <Knopf an={pruef} aus={!bereit} kl={bereit ? 'bereit' : ''}><Z n="haken" g={24} d={3.6} />Prüfen</Knopf> : <div class={'k-rueck ' + (erg.ok ? 'gut' : '')} aria-live="polite"><Figur f={kind.figur} stimmung={erg.ok ? 'jubel' : 'froh'} /><span><b>{erg.ok ? 'Genau!' : 'So ist es richtig:'}</b> {a.e ? <T t={a.e} /> : !erg.ok && <T t={loesung(a)} />}</span></div>}</div>;
 }
 
