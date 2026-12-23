@@ -26,8 +26,9 @@ const SYNONYME = {
 export const glatt = t => String(t ?? '').normalize('NFC').replace(/[\u00a0\u202f]/g, ' ').replace(/[„“”»«"]/g, '"')
   .replace(/[‚‘’`´']/g, "'").replace(/[–—−]/g, '-').replace(/\s+/g, ' ').trim();
 const ohnePunkt = t => glatt(t).replace(/[.!?]$/, '').trim();
+const ZAHLWORT = Object.fromEntries('null ein zwei drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn vierzehn fünfzehn sechzehn siebzehn achtzehn neunzehn zwanzig'.split(' ').map((w, i) => [w, String(i)]).concat([['eins', '1'], ['eine', '1'], ['hundert', '100'], ['tausend', '1000']]));
 const zahlform = t => {
-  let z = glatt(t).replace(/\s/g, '').replace(/·/g, '*').replace(/€|eur(o)?$/i, '');
+  let z = glatt(t); z = (ZAHLWORT[z.toLowerCase()] ?? z).replace(/\s/g, '').replace(/·/g, '*').replace(/€|eur(o)?$/i, '');
   z = z.replace(/(\d)[.!]$/, '$1'); // „am 15.“ zählt wie „15“
   if (/^-?\d{1,3}(\.\d{3})+$/.test(z)) z = z.replace(/\./g, '');
   if (/^-?\d+[.,]\d+$/.test(z)) z = String(parseFloat(z.replace(',', '.')));
@@ -48,22 +49,32 @@ export function abstand(a, b) {
   }
   return v[n];
 }
-/** Vergleicht eine getippte Antwort. Ergebnis: 'ja' | 'fast' (nur Schreibweise) | 'nein' */
-export function vergleiche(eingabe, erlaubt, { gross = false, num = false, streng = false, tabu = '' } = {}) {
+const EINHEITEN = { cm: 'zentimeter', mm: 'millimeter', dm: 'dezimeter', km: 'kilometer', m: 'meter', kg: 'kilogramm|kilo', g: 'gramm', ml: 'milliliter', l: 'liter', t: 'tonnen?', min: 'minuten?', h: 'stunden?', s: 'sekunden?|sek', ct: 'cent', '°c': 'grad( celsius)?|°', '€': 'euro?', uhr: 'uhr', '%': 'prozent' };
+const ENDE = Object.entries(EINHEITEN).map(([k, w]) => [k, new RegExp(`([\\d\\s])(${k}|${w})$`, 'i')]);
+/** Trennt „1200 Meter“ in Zahl und Einheit. */
+const ohneEinheit = t => { const g = glatt(t).replace(/(\d+)\s*(euro|€)\s*(\d\d)(\s*(cent|ct))?$/i, '$1,$3 €'); for (const [k, re] of ENDE) if (re.test(g)) return [g.replace(re, '$1').trim(), k]; return [g, '']; };
+/** „8 Uhr 30“, „08.30 Uhr“ und „8:30“ sind dieselbe Zeit. */
+const zeitform = t => { const m = glatt(t).toLowerCase().match(/^(\d{1,2})(?:\s*[:.]\s*(\d\d)(?:\s*uhr)?|\s*uhr(?:\s*(\d{1,2}))?)$/); return m ? `${+m[1]}:${String(+(m[2] ?? m[3] ?? 0)).padStart(2, '0')}` : ''; };
+/** „3 R 2“, „3r2“ und „3 Rest 2“ */
+const restform = t => { const m = glatt(t).toLowerCase().match(/^(\d+)\s*(?:r|rest)\.?\s*(\d+)$/); return m ? `${+m[1]}r${+m[2]}` : ''; };
+/** Vergleicht eine getippte Antwort. Ergebnis: 'ja' | 'fast' (nur Schreibweise) | 'klein' (Wort stimmt, nur groß/klein falsch) | 'nein' */
+export function vergleiche(eingabe, erlaubt, { gross = false, num = false, streng = false, tabu = '', einheit = '', englisch = false } = {}) {
   const liste = (Array.isArray(erlaubt) ? erlaubt : [erlaubt]).map(String);
   if (!glatt(eingabe)) return 'nein';
+  const zt = zeitform(eingabe), rf = restform(eingabe); if ((zt && liste.some(l => /[:.]\d\d|uhr/i.test(l) && zeitform(l) === zt)) || (rf && liste.some(l => restform(l) === rf))) return 'ja';
   if (num || liste.every(l => /^-?[\d.,\s]+$/.test(l))) {
-    const z = zahlform(eingabe).replace(/(cm|mm|km|m|kg|g|ml|l|t|min|h|s|ct|grad|°c?)$/i, '');
-    if (liste.some(l => zahlform(l) === z || zahlform(l) === zahlform(eingabe))) return 'ja';
+    if (ZAHLWORT[glatt(eingabe).toLowerCase()] && glatt(tabu).toLowerCase().split(/[^\p{L}]+/u).includes(glatt(eingabe).toLowerCase())) return 'nein'; // „Schreibe zwölf als Zahl“
+    if (liste.some(l => zahlform(l) === zahlform(eingabe))) return 'ja'; const roh = einheit && glatt(eingabe).toLowerCase().endsWith(' ' + einheit.toLowerCase()) ? glatt(eingabe).slice(0, -einheit.length - 1) : eingabe; if (roh !== eingabe && liste.some(l => zahlform(l) === zahlform(roh))) return 'ja'; const [z, m] = ohneEinheit(eingabe), soll = ohneEinheit('1 ' + (einheit || ''))[1]; if (m && soll && m !== soll) return 'nein'; // falsche Einheit dazugeschrieben
+    if (m && liste.some(l => zahlform(ohneEinheit(l)[0]) === zahlform(z))) return 'ja';
     return 'nein';
   }
   if (streng) return liste.some(l => glatt(l) === glatt(eingabe) || (!/[.!?…][“”"«»']?$/.test(glatt(l)) && glatt(l) === ohnePunkt(eingabe))) ? 'ja' : 'nein';
   const e = ohnePunkt(eingabe);
   if (liste.some(l => ohnePunkt(l) === e)) return 'ja';
   const el = e.toLowerCase();
-  if (liste.some(l => ohnePunkt(l).toLowerCase() === el)) return gross ? 'nein' : 'ja';
+  if (liste.some(l => ohnePunkt(l).toLowerCase() === el)) return gross ? 'klein' : 'ja';
   if (gross) return 'nein';
-  const weich = t => t.toLowerCase().replace(/^(der|die|das|ein|eine|den|dem|einen)\s+/, '').replace(/ß/g, 'ss').replace(/-/g, '');
+  const weich = t => t.toLowerCase().replace(englisch ? /^(a|an|the|to)\s+/ : /^(der|die|das|ein|eine|den|dem|einen)\s+/, '').replace(/ß/g, 'ss').replace(/-/g, '');
   const ew = weich(e);
   if (liste.some(l => weich(ohnePunkt(l)) === ew)) return 'ja';
   // Ein ähnliches Wort aus der Aufgabe selbst (z. B. money statt monkey) ist kein Tippfehler, sondern eine andere Antwort.
@@ -98,7 +109,7 @@ export function bereite(roh, seed, fach) {
   const a = roh.gen ? { ...roh.gen(r), s: roh.s, p: roh.p } : { ...roh };
   delete a.gen; if (a.e) a.e = String(a.e).replace(DOPPELLOB, ''); // Das Lob spricht schon die App.
   a.seed = seed;
-  if (a.gross === undefined) a.gross = fach === 'deutsch';
+  if (a.gross === undefined) a.gross = fach === 'deutsch'; if (fach === 'englisch') a.englisch = true;
   switch (a.t) {
     case 'wahl': {
       if (a.fest) { a.liste = a.a.map(zahl); a.ri = a.r ?? 0; }
@@ -168,6 +179,9 @@ export function teile(a) {
 export const punkte = a => a.p ?? (['sortieren', 'paare', 'ordnen'].includes(a.t) ? Math.max(2, Math.round(teile(a) / 2)) : Math.max(1, teile(a)));
 
 const nur = b => (b ? 1 : 0);
+const KLEIN = 'Das Wort stimmt. Achte auf große und kleine Anfangsbuchstaben.';
+/** Geht es in der Aufgabe gerade um Groß- und Kleinschreibung, gibt es für ein falsch geschriebenes Wort keinen halben Punkt. */
+const umGross = a => /groß|klein|nomen|richtig ab|schreibe? .*richtig|verbesser|fehler/i.test(a.f || '');
 // ---------- Bewerten ----------
 /** Liefert {anteil:0..1, ok:boolean, teile:[…boolean], fast?:boolean} */
 export function bewerte(a, w) {
@@ -183,11 +197,11 @@ export function bewerte(a, w) {
       return { anteil: Math.max(0, g - f) / n, ok: g === n && !f, teile: a.soll.map((s, i) => an.includes(i) === s) };
     }
     case 'wahrfalsch': return gib(a.aussagen.map((x, i) => !leer && w[i] === x[1]));
-    case 'eingabe': { const v = vergleiche(w, a.r, { ...a, tabu: `${a.f || ''} ${a.text || ''}` }); return gib([v !== 'nein'], { fast: v === 'fast' }); }
+    case 'eingabe': { const v = vergleiche(w, a.r, { ...a, tabu: `${a.f || ''} ${a.text || ''}` }); return v === 'klein' ? { anteil: umGross(a) ? 0 : .5, ok: false, teile: [false], klein: true, sag: umGross(a) ? undefined : KLEIN } : gib([v !== 'nein'], { fast: v === 'fast' }); }
     case 'luecke': {
-      let fast = false; const l = a.teile.filter(x => x.r);
-      const t = l.map((x, i) => { const v = a.w ? (x.r.includes(w?.[i]) ? 'ja' : 'nein') : vergleiche(w?.[i], x.r, { ...a, tabu: `${a.f || ''} ${a.text || ''}`.replace(/\{[^}]*\}/g, ' ') }); if (v === 'fast') fast = true; return v !== 'nein'; });
-      return gib(t, { fast });
+      let fast = false, klein = 0; const l = a.teile.filter(x => x.r);
+      const t = l.map((x, i) => { const v = a.w ? (x.r.includes(w?.[i]) ? 'ja' : 'nein') : vergleiche(w?.[i], x.r, { ...a, tabu: `${a.f || ''} ${a.text || ''}`.replace(/\{[^}]*\}/g, ' ') }); if (v === 'fast') fast = true; if (v === 'klein') klein++; return v !== 'nein' && v !== 'klein'; });
+      const e = gib(t, { fast }); if (klein && !umGross(a)) { e.anteil += klein * .5 / t.length; if (t.length - t.filter(Boolean).length === klein) e.sag = klein > 1 ? 'Die Wörter stimmen. Achte auf große und kleine Anfangsbuchstaben.' : KLEIN; } return e;
     }
     case 'rechnen': return gib(a.aufg.map((x, i) => vergleiche(w?.[i], [x[1]], { num: true }) === 'ja'));
     case 'paare': return gib(a.soll.map((s, i) => !leer && w[i] !== undefined && w[i] !== null && a.rechts[w[i]] === a.rechts[s]));
@@ -206,19 +220,24 @@ export function bewerte(a, w) {
     }
     case 'beschriften': {
       let fast = false;
-      const t = a.teile.map(x => { if (!a.tippen) return w?.[x] === x; const v = vergleiche(w?.[x], [x, ...(SYNONYME[x] || [])], { ...a, tabu: a.teile.filter(y => y !== x).join(' ') }); if (v === 'fast') fast = true; return v !== 'nein'; });
+      const t = a.teile.map(x => { if (!a.tippen) return w?.[x] === x; const v = vergleiche(w?.[x], [x, ...(SYNONYME[x] || [])], { ...a, tabu: a.teile.filter(y => y !== x).join(' ') }); if (v === 'fast' || v === 'klein') fast = true; return v !== 'nein'; });
       return gib(t, { fast });
     }
     case 'diktat': {
       if (glatt(w) === glatt(a.w)) return gib([true]);
       const s = glatt(a.w).split(' '), i = glatt(w).split(' ');
-      const f = wortfehler(s, i); return { anteil: Math.max(0, 1 - f / Math.max(2, s.length * .75)), ok: false, teile: [false], fehler: f };
+      const f = wortfehler(s, i); // ein einzelnes Wort: halbe Punkte nur, wenn es fast stimmt
+      const nah = s.length === 1 && i.length === 1 && s[0].length > 2 && abstand(s[0], i[0]) <= (s[0].length > 7 ? 2 : 1);
+      return { anteil: s.length === 1 ? (nah ? .5 : 0) : Math.max(0, 1 - f / s.length), ok: false, teile: [false], fehler: f };
     }
     case 'schreiben': return { anteil: w?.anteil ?? 0, ok: (w?.anteil ?? 0) >= .7, teile: [], offen: w?.anteil === undefined };
     case 'sprechen': case 'spur': return gib([!!w?.ok]);
     case 'uhr': { const [h, m] = a.zeit.split(':').map(Number); return gib([!leer && w.m === m && w.h % 12 === h % 12]); }
     case 'geld': return gib([!leer && w.reduce((x, y) => x + y, 0) === a.cent]);
-    case 'schriftlich': return gib([!leer && zahlform(w.erg || '') === zahlform(a.soll.replace(/ /g, ''))]);
+    case 'schriftlich': { // Ein einzelner Rechenfehler kostet die Hälfte, nicht alles.
+      const s = a.soll.replace(/ /g, '').toLowerCase(), e = leer ? '' : String(w.erg || '').replace(/ /g, '').toLowerCase(); if (zahlform(e) === zahlform(s)) return gib([true]);
+      const [sq, sr = ''] = s.split('r'), [eq, er = ''] = e.split('r'); const knapp = sr || er ? eq === sq : e.length === s.length && s.length > 2 && [...s].filter((c, i) => c !== e[i]).length === 1; return { ...gib([false]), anteil: knapp ? .5 : 0 };
+    }
     case 'strahl': return gib([!leer && Math.abs(w - a.ziel) < 1e-6]);
     case 'gitter': {
       const soll = new Set(gitterZiel(a).map(String)), ist = new Set((w || []).map(String));

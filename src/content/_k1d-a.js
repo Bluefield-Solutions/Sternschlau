@@ -4,7 +4,7 @@ import { H, W, M, B, E, L, A, O, S, K, D, V, SP, Z, DR, lies, s, P, G, GP, WB, M
 // ---------------------------------------------------------------- Silben und Reime
 const kurz = ['Maus', 'Mond', 'Haus', 'Ball', 'Löwe', 'Katze', 'Sonne', 'Banane', 'Tomate', 'Hund', 'Tiger', 'Fisch', 'Blume', 'Giraffe', 'Rakete', 'Buch', 'Hase', 'Melone', 'Schaf', 'Pizza'];
 const lang = ['Elefant', 'Krokodil', 'Schokolade', 'Schmetterling', 'Regenbogen', 'Fledermaus', 'Limonade', 'Mandarine', 'Schildkröte', 'Papagei', 'Regenschirm', 'Hubschrauber', 'Sonnenblume', 'Ananas', 'Roboter', 'Igel', 'Brot', 'Stern'];
-const gleichAn = [['Maus', 'Mond', 'Mund'], ['Affe', 'Ananas', 'Arm'], ['Sonne', 'Salat', 'Sofa'], ['Löwe', 'Leiter', 'Lampe'], ['Nase', 'Nest', 'Nashorn'], ['Fisch', 'Feder', 'Fahne'], ['Hund', 'Hase', 'Hammer'], ['Rose', 'Ring', 'Rakete'], ['Wolke', 'Wal', 'Wurm'], ['Tiger', 'Tomate', 'Tasse'], ['Banane', 'Ball', 'Bus'], ['Gabel', 'Gitarre', 'Gans']];
+const gleichAn = [['Maus', 'Mond', 'Mund'], ['Affe', 'Ananas', 'Apfel'], ['Sonne', 'Salat', 'Sofa'], ['Löwe', 'Leiter', 'Löffel'], ['Nase', 'Nest', 'Nashorn'], ['Fisch', 'Feder', 'Fahne'], ['Hund', 'Hase', 'Hammer'], ['Rose', 'Ring', 'Rakete'], ['Wolke', 'Wal', 'Wurm'], ['Tiger', 'Tomate', 'Tasse'], ['Banane', 'Ball', 'Bus'], ['Gabel', 'Gitarre', 'Gans']];
 const gGleich = () => G(r => { const g = r.sample(gleichAn, 4), [w, z] = r.sample(g[0], 2), l = [z, ...g.slice(1).map(x => r.pick(x))];
   return W('Was fängt genauso an?', l.map(im), 'Sprich nur den Anfang der Wörter und halte ihn lange fest.', `**${w}** und **${z}** fangen gleich an.`, { bild: bi(w), sag: `${w}. Was fängt genauso an wie ${w}? ${namen(l)}` }); });
 const roboter = ['Banane', 'Tomate', 'Elefant', 'Krokodil', 'Rakete', 'Limonade', 'Papagei', 'Regenbogen', 'Schokolade', 'Fledermaus', 'Giraffe', 'Ameise'];
@@ -63,7 +63,7 @@ const silben = {
     P(4, B('Reimt sich das?', [['Bein und Stein', true], ['Turm und Wurm', true], ['Buch und Bach', false], ['Tanne und Pfanne', true]], 'Hör auf das Ende.', 'Buch und Bach fangen nur gleich an.')),
     P(2, E('Wie viele Silben hat das Wort?', ['5'], 'Nimm die Finger zu Hilfe.', '~Ty-ran-no-sau-rus~: fünf Silben!', { bild: 't-rex', sag: 'Tyrannosaurus. Wie viele Silben hat Tyrannosaurus?', num: true })),
     P(2, WB('Ein Wort fängt anders an als die anderen. Welches?', ['Tomate', 'Nase', 'Nest', 'Nashorn'], 'Drei Wörter fangen gleich an.', 'Nase, Nest, Nashorn fangen gleich an. Tomate nicht.')),
-    P(2, WB('Der Fuchs hat Hunger. Er sagt: Ich möchte Reis und zum Nachtisch ein …', ['Eis', 'Ei', 'Apfel', 'Brot'], 'Es soll sich auf Reis reimen.', 'Reis und Eis, das reimt sich.')),
+    P(2, WB('Der Fuchs hat Hunger und reimt. Er sagt: Ich möchte Reis und zum Nachtisch ein …', ['Eis', 'Ei', 'Apfel', 'Brot'], 'Es soll sich auf Reis reimen.', 'Reis und Eis, das reimt sich.')),
     P(4, O('Ordne: Das Wort mit den wenigsten Silben kommt zuerst.', ['Fuchs', 'Käse', 'Papagei', 'Schokolade'].map(im), 'Klatsche erst alle Wörter.', '~Fuchs~ 1, ~Kä-se~ 2, ~Pa-pa-gei~ 3, ~Scho-ko-la-de~ 4.', { sag: 'Ordne: Das Wort mit den wenigsten Silben kommt zuerst. Fuchs, Käse, Papagei, Schokolade.' })),
     P(3, MB('Kreuze alle Wörter an, die wie Hund anfangen.', ['Hase', 'Hammer', 'Hut'], ['Mund', 'Katze'], 'Sprich: Hund. Du hörst am Anfang nur einen Hauch.', 'Hund, Hase, Hammer, Hut. Mund reimt sich nur auf Hund.')),
     P(2, WB('Sage Handschuh. Lass die Hand weg. Was bleibt?', ['Schuh', 'Hand', 'Hut', 'Hose'], 'Sprich: Hand … schuh.', 'Handschuh ohne Hand: Schuh.')),
@@ -94,31 +94,31 @@ const b1 = {
       SP('M', 'Spure das große M nach.'), SP('A', 'Spure das große A nach.'), SP('O', 'Spure das große O nach. Einmal rundherum!'), SP('I', 'Spure das große I nach.'), SP('L', 'Spure das große L nach.'),
       K('Tippe alle M und m an.', '[M] A O [m] I [M] L [m] a', 'Suche die Berge und Hügel.', 'Es waren zwei große M und zwei kleine m.', lies),
       A('Verbinde groß und klein.', [['M', 'm'], ['A', 'a'], ['I', 'i'], ['L', 'l']], 'Das kleine i hat einen Punkt.', 'Jeder große Buchstabe hat einen kleinen Freund.', lies),
-      gAnlaut(['Maus', 'Mond', 'Mund', 'Melone', 'Affe', 'Apfel', 'Ananas', 'Arm', 'Oma', 'Ohr', 'Olive', 'Igel', 'Insel', 'Löwe', 'Leiter', 'Lampe', 'Lama', 'Löffel'], B1),
-      MB('Lama Lola mag alles, was mit L anfängt. Kreuze alle an.', ['Lampe', 'Leiter', 'Lolli'], ['Mond', 'Apfel'], 'Sprich: Lola. Dann die anderen Wörter.', 'Lampe, Leiter, Lolli: Lola freut sich!')),
+      gAnlaut(['Maus', 'Mond', 'Mund', 'Melone', 'Affe', 'Apfel', 'Ananas', 'Oma', 'Ohr', 'Olive', 'Igel', 'Insel', 'Löwe', 'Leiter', 'Lama', 'Löffel'], B1),
+      MB('Lama Lola mag alles, was mit L anfängt. Kreuze alle an.', ['Löffel', 'Leiter', 'Lolli'], ['Mond', 'Apfel'], 'Sprich: Lola. Dann die anderen Wörter.', 'Löffel, Leiter, Lolli: Lola freut sich!')),
     ...s(2,
       SP('m', 'Spure das kleine m nach.'), SP('a', 'Spure das kleine a nach.'), SP('i', 'Spure das kleine i nach. Vergiss den Punkt nicht!'), SP('l', 'Spure das kleine l nach.'),
       gWo('M', [['Maus', 0], ['Mond', 0], ['Melone', 0], ['Turm', 2], ['Baum', 2], ['Arm', 2], ['Wurm', 2], ['Lampe', 1], ['Kamel', 1], ['Blume', 1], ['Tomate', 1]]),
       gFehlt(['{M}ama', '{O}ma', '{L}ama', '{L}imo', 'O{m}a', 'L{i}mo', 'Lim{o}'], B1),
-      SB('Womit fangen die Wörter an? Sortiere.', { M: ['Maus', 'Mond'], A: ['Affe', 'Arm'], I: ['Igel', 'Insel'] }, 'Sprich jedes Wort langsam.', 'Maus, Mond / Affe, Arm / Igel, Insel.'),
-      W('Welche Silbe hörst du am Anfang?', ['Li', 'La', 'Lo', 'Mi'], 'Sprich: Li … mo.', '~Li-mo~ beginnt mit **Li**.', { bild: 'cup-with-straw', sag: 'Limo. Welche Silbe hörst du am Anfang von Limo?', ...lies }),
+      SB('Womit fangen die Wörter an? Sortiere.', { M: ['Maus', 'Mond'], A: ['Affe', 'Apfel'], I: ['Igel', 'Insel'] }, 'Sprich jedes Wort langsam.', 'Maus, Mond / Affe, Apfel / Igel, Insel.'),
+      W('Welche Silbe hörst du am Anfang?', ['Li', 'La', 'Lo', 'Mi'], 'Sprich das Wort ganz langsam. Was hörst du zuerst?', '~Li-mo~ beginnt mit **Li**.', { bild: 'cup-with-straw', sag: 'Limo. Welche Silbe hörst du am Anfang von Limo?', ...lies }),
       W('Welcher Buchstabe ist das kleine l?', ['l', 'i', 'm', 'a'], 'Es ist lang und hat keinen Punkt.', 'Das kleine l ist ein langer Strich.', lies)),
     ...s(3,
       gWortBild(['Oma', 'Mama', 'Lama', 'Limo', 'Lolli']),
       gBauen(['O-m-a', 'L-a-m-a', 'L-i-m-o', 'M-a-m-a']),
       gBildWort([['Oma', 'Omi', 'Lama', 'Limo'], ['Lama', 'Mama', 'Oma', 'Lola'], ['Limo', 'Lama', 'Milo', 'Oma'], ['Mama', 'Mimi', 'Lama', 'Oma'], ['Lolli', 'Lola', 'Limo', 'Olli']]),
-      W('Lies die Farbe. Welcher Kreis passt?', [':purple-circle:', ':green-circle:', ':red-circle:'], 'Sprich: li … la.', 'Da steht **lila**.', { vis: DR('lila'), ...lies }),
+      W('Lies die Farbe. Welcher Kreis passt?', [':purple-circle:', ':green-circle:', ':red-circle:'], 'Lies Buchstabe für Buchstabe. Welche Farbe steht da?', 'Da steht **lila**.', { vis: DR('lila'), ...lies }),
       V('Mama am Lama', 'Lies laut. Das klingt lustig!'),
       W('Wo steht zweimal das Gleiche?', ['Mimi – Mimi', 'Lilo – Lola', 'Omi – Oma', 'Mia – Mama'], 'Vergleiche Buchstabe für Buchstabe.', 'Nur Mimi steht zweimal gleich da.', lies)),
   ],
   probe: [
-    P(1, { gen: gAnlaut(['Maus', 'Mund', 'Mann', 'Affe', 'Ananas', 'Arm', 'Oma', 'Ohr', 'Igel', 'Insel', 'Löwe', 'Leiter', 'Löffel', 'Laterne'], B1).gen }),
+    P(1, { gen: gAnlaut(['Maus', 'Mund', 'Mann', 'Affe', 'Ananas', 'Apfel', 'Oma', 'Ohr', 'Igel', 'Insel', 'Löwe', 'Leiter', 'Löffel', 'Laterne'], B1).gen }),
     P(2, { gen: gWortBild(['Oma', 'Mama', 'Lama', 'Limo', 'Lolli']).gen }),
     P(2, { gen: gWo('L', [['Löwe', 0], ['Leiter', 0], ['Lampe', 0], ['Ball', 2], ['Wal', 2], ['Igel', 2], ['Wolke', 1], ['Palme', 1], ['Tulpe', 1], ['Melone', 1]]).gen }),
     P(5, A('Verbinde groß und klein.', [['L', 'l'], ['O', 'o'], ['A', 'a'], ['M', 'm'], ['I', 'i']], 'Welche zwei gehören zusammen?', 'M m, A a, O o, I i, L l.', lies)),
     P(4, K('Tippe alle A und a an.', 'O [A] m [a] L i [a] M [A] o l', 'Es gibt große und kleine.', 'Du findest zwei große A und zwei kleine a.', lies)),
     P(3, MB('Kreuze alle Bilder an, die mit A anfangen.', ['Ameise', 'Apfel', 'Ananas'], ['Oma', 'Igel', 'Löwe'], 'Mund weit auf: A!', 'Ameise, Apfel, Ananas.')),
-    P(6, SB('Womit fangen die Wörter an? Sortiere.', { M: ['Mandarine', 'Mund'], O: ['Oma', 'Olive'], L: ['Lampe', 'Leiter'] }, 'Sprich nur den Anfang.', 'Mandarine, Mund / Oma, Olive / Lampe, Leiter.')),
+    P(6, SB('Womit fangen die Wörter an? Sortiere.', { M: ['Mandarine', 'Mund'], O: ['Oma', 'Olive'], L: ['Löffel', 'Leiter'] }, 'Sprich nur den Anfang.', 'Mandarine, Mund / Oma, Olive / Löffel, Leiter.')),
     P(3, O('Baue das Wort.', ['O', 'm', 'a'], 'Womit fängt Oma an?', '**Oma**', { bild: 'old-woman', quer: true, sag: 'Oma. Baue das Wort.', ...lies })),
     P(4, O('Baue das Wort.', ['L', 'i', 'm', 'o'], 'Sprich langsam: Limo.', '**Limo**', { bild: 'cup-with-straw', quer: true, sag: 'Limo. Baue das Wort.', ...lies })),
     P(3, A('Verbinde Bild und Wort.', [[':llama:', 'Lama'], [':old-woman:', 'Oma'], [':lollipop:', 'Lolli']], 'Lies zuerst die Wörter.', 'Lama, Oma, Lolli.', lies)),
@@ -161,7 +161,7 @@ const b2 = {
       gFehlt(['{E}sel', '{N}ase', '{T}asse', '{S}alat', '{S}onne', '{N}est', 'En{t}e', 'Na{s}e', 'Es{e}l', 'Tom{a}te'], B2),
       gBauen(['To-ma-te', 'Me-lo-ne', 'A-na-nas', 'N-e-s-t', 'E-s-e-l', 'E-n-t-e'], 'Baue das Wort.'),
       SB('Womit fangen die Wörter an? Sortiere.', { S: ['Sofa', 'Salz'], T: ['Tor', 'Tiger'], N: ['Nadel', 'Nase'] }, 'Sprich nur den Anfang.', 'Sofa, Salz / Tor, Tiger / Nadel, Nase.'),
-      W('Welche Silbe fehlt?', ['lat', 'mo', 'sel', 'ne'], 'Sprich: Sa … lat.', '~Sa-lat~', { bild: 'green-salad', vis: DR('Sa …'), sag: 'Salat. Welche Silbe fehlt?', ...lies })),
+      W('Welche Silbe fehlt?', ['lat', 'mo', 'sel', 'ne'], 'Sprich das Wort in zwei Stücken. Welches Stück fehlt noch?', '~Sa-lat~', { bild: 'green-salad', vis: DR('Sa …'), sag: 'Salat. Welche Silbe fehlt?', ...lies })),
     ...s(3,
       gWortBild(l2),
       gBildWort([['Tasse', 'Tanne', 'Tasten', 'Nase'], ['Sonne', 'Tonne', 'Salat', 'Nonne'], ['Nase', 'Name', 'Nest', 'Oase'], ['Ente', 'Esel', 'Tante', 'Tinte'], ['Insel', 'Esel', 'Mantel', 'Amsel'], ['Salat', 'Salami', 'Tomate', 'satt'], ['Nest', 'nett', 'Mast', 'Nase'], ['Melone', 'Limone', 'Sonne', 'Matte']]),
@@ -171,7 +171,7 @@ const b2 = {
       V('Esel Emil isst Salat.', 'Lies den Satz laut vor.')),
   ],
   probe: [
-    P(1, { gen: gAnlaut(['Esel', 'Ente', 'Elefant', 'Sonne', 'Salat', 'Sofa', 'Tomate', 'Tiger', 'Telefon', 'Nase', 'Nest', 'Nadel', 'Lampe', 'Mond'], ['E', 'S', 'T', 'N', 'M', 'L']).gen }),
+    P(1, { gen: gAnlaut(['Esel', 'Ente', 'Elefant', 'Sonne', 'Salat', 'Sofa', 'Tomate', 'Tiger', 'Telefon', 'Nase', 'Nest', 'Nadel', 'Löffel', 'Mond'], ['E', 'S', 'T', 'N', 'M', 'L']).gen }),
     P(2, { gen: gWortBild(l2).gen }),
     P(2, { gen: gWo('T', [['Tiger', 0], ['Tasse', 0], ['Tor', 0], ['Salat', 2], ['Nest', 2], ['Hut', 2], ['Boot', 2], ['Ente', 1], ['Leiter', 1], ['Rakete', 1], ['Auto', 1]]).gen }),
     P(2, { gen: gFehlt(['{E}sel', '{N}ase', '{T}asse', '{T}anne', '{S}alat', '{N}est', 'Tan{n}e', 'So{n}ne', 'In{s}el', 'Tomat{e}'], ['E', 'S', 'T', 'N', 'M', 'L', 'O']).gen }),

@@ -193,7 +193,7 @@ export function tripel(r, gross = false) {
   if (t.m) { a = gross ? r.int(24, 68) : r.int(6, 24); b = r.int(3, 9); } else { a = gross ? r.int(...(t.g || [1200, 38000])) : r.int(120, 480); b = gross ? r.int(150, 9800) : r.int(35, 410); }
   const w = [a, b, t.m ? a * b : a + b], Z = w.map(z);
   const e = t.m ? [`${Z[2]} : ${Z[1]} = ${Z[0]}`, `${Z[2]} : ${Z[0]} = ${Z[1]}`, `${Z[0]} · ${Z[1]} = ${Z[2]}`][i] : [`${Z[2]} − ${Z[1]} = ${Z[0]}`, `${Z[2]} − ${Z[0]} = ${Z[1]}`, `${Z[0]} + ${Z[1]} = ${Z[2]}`][i];
-  return { f: `${t.f} Welche Angabe fehlt im Begriffstripel?`, bild: t.b, loes: w[i], einheit: t.eh[i], w, i, mal: t.m, vis: { v: 'tabelle', kopf: t.k, zeilen: [Z.map((x, j) => (j === i ? '?' : `${x} ${t.eh[j]}`))] }, e, tipp: t.m ? (i === 2 ? 'Ein Teil und wie oft: Das nimmst du mal.' : 'Du kennst das Ganze. Teile rückwärts.') : (i === 2 ? 'Am Anfang plus das, was dazukommt.' : 'Du kennst das Ende. Rechne rückwärts mit minus.') };
+  return { f: `${t.f} Welche Angabe fehlt in der Tabelle?`, bild: t.b, loes: w[i], einheit: t.eh[i], w, i, mal: t.m, vis: { v: 'tabelle', kopf: t.k, zeilen: [Z.map((x, j) => (j === i ? '?' : `${x} ${t.eh[j]}`))] }, e, tipp: t.m ? (i === 2 ? 'Ein Teil und wie oft: Das nimmst du mal.' : 'Du kennst das Ganze. Teile rückwärts.') : (i === 2 ? 'Am Anfang plus das, was dazukommt.' : 'Du kennst das Ende. Rechne rückwärts mit minus.') };
 }
 /** Balkendiagramm (liegende Balken): daten [[Name, Kästchen], …] */
 export const balkenD = (daten, kopf = ['', '']) => { const M = Math.max(...daten.map(d => d[1])); return { v: 'tabelle', kopf, zeilen: daten.map(([n, w]) => [n, '■'.repeat(w) + '□'.repeat(M - w)]) }; };

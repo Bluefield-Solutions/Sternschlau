@@ -19,19 +19,23 @@ export const grenzen = (max, schluessel) => { let ob = max; return [...schluesse
 export function zielPunkte(kap, dauer = 45) { const klein = (kap.klasse ?? kap.k) <= 2; if (!KERN.includes(kap.fach)) return Math.round((klein ? 19 : 22) * Math.min(1.15, Math.max(.6, dauer / 20))); const b = klein ? 26 : 40; return Math.round(b * Math.min(1, Math.max(klein ? .55 : .45, dauer / 45))); }
 /** Kurze Proben sollen trotzdem mehrere Teile des Kapitels prüfen: mindestens fünf Aufgaben, keine davon riesig. */
 const MIND = 5, GROSS = 5;
+/** Ankreuzen lässt sich raten. Ab diesem Anteil der Punkte kommen zuerst andere Aufgabenarten dran, sofern das Kapitel welche hat. */
+const KREUZ = new Set(['wahl', 'mehrfach', 'wahrfalsch']), KREUZTEIL = .35;
+/** Sieht das Kind zweimal dieselbe Aufgabe? Der Inhalt zählt, nicht die gemischte Reihenfolge. */
+const bildnis = ({ seed, s, p, e, tipp, sag, liste, ri, soll, bank, links, rechts, teile: _, namen, richtig, ...a }) => JSON.stringify(a.t === 'wahl' ? { ...a, a: [...a.a].sort() } : a);
 
 /** Stellt eine Probe zusammen. alt = Aufgabennummern der letzten Probe, alt0 = der vorletzten, damit jeder Durchgang anders ist. */
 export function stelleProbe(inhalt, kap, { dauer = 45, alt = [], alt0 = [], seed = (Math.random() * 1e9) | 0 } = {}) {
   const r = zufall(seed); const ziel = zielPunkte(kap, dauer); const kurz = dauer < 45; const pool = [];
-  inhalt.probe.forEach((roh, i) => { const n = roh.gen ? 2 : 1; for (let v = 0; v < n; v++) { const h = hash(`${seed}/${i}`), s = roh.gen ? saatFuer((h % FASSUNGEN) + v * 5) : hash(`${seed}/${i}/${v}`); const a = bereite(roh, s, kap.fach); pool.push({ i, v, s, a, p: punkte(a), w: r.n() + (roh.gen ? 0 : alt.includes(i) ? 2.6 : alt0.includes(i) ? 1.2 : 0) + v * 1.5 + (kurz && punkte(a) >= GROSS ? .8 : 0) }); } });
-  const gew = []; let summe = 0; const typ = {}; const hat = new Set();
-  const nimm = x => { gew.push(x); summe += x.p; typ[x.a.t] = (typ[x.a.t] || 0) + 1; hat.add(x.i); };
+  inhalt.probe.forEach((roh, i) => { const n = roh.gen ? 2 : 1; for (let v = 0; v < n; v++) { const h = hash(`${seed}/${i}`), s = roh.gen ? saatFuer((h % FASSUNGEN) + v * 5) : hash(`${seed}/${i}/${v}`); const a = bereite(roh, s, kap.fach); pool.push({ i, v, s, a, b: bildnis(a), p: punkte(a), w: r.n() + (roh.gen ? 0 : alt.includes(i) ? 2.6 : alt0.includes(i) ? 1.2 : 0) + v * 1.5 + (kurz && punkte(a) >= GROSS ? .8 : 0) }); } });
+  const gew = []; let summe = 0, kreuz = 0; const typ = {}; const hat = new Set(), da = new Set();
+  const nimm = x => { gew.push(x); summe += x.p; typ[x.a.t] = (typ[x.a.t] || 0) + 1; hat.add(x.i); da.add(x.b); if (KREUZ.has(x.a.t)) kreuz += x.p; };
   const gross = pool.filter(x => x.a.t === 'schreiben').sort((a, b) => a.w - b.w); if (gross.length && gross[0].p <= ziel * .6 && r.chance(gross[0].p >= 10 ? 1 : .85)) nimm(gross[0]);
   let rest = pool.filter(x => !gew.includes(x) && x.a.t !== 'schreiben');
   while (summe < ziel - 1 && rest.length) {
-    rest.sort((a, b) => a.w + (typ[a.a.t] || 0) * .45 - b.w - (typ[b.a.t] || 0) * .45); const x = rest.find(y => summe + y.p <= ziel + (kurz ? 2 : 3)); if (!x) break; nimm(x); rest = rest.filter(y => y !== x);
+    const g = x => x.w + (typ[x.a.t] || 0) * .45 + (KREUZ.has(x.a.t) && kreuz + x.p > ziel * KREUZTEIL ? 1.6 : 0); rest.sort((a, b) => g(a) - g(b)); const x = rest.find(y => summe + y.p <= ziel + (kurz ? 2 : 3)); if (!x) break; nimm(x); rest = rest.filter(y => !da.has(y.b));
   }
-  if (kurz) { rest.sort((a, b) => a.p + a.w - b.p - b.w); while (gew.length < MIND && rest.length) { const x = rest.find(y => !hat.has(y.i)) || rest[0]; nimm(x); rest = rest.filter(y => y !== x); } }
+  if (kurz) { rest.sort((a, b) => a.p + a.w - b.p - b.w); while (gew.length < MIND && rest.length) { const x = rest.find(y => !hat.has(y.i)) || rest[0]; nimm(x); rest = rest.filter(y => !da.has(y.b)); } }
   gew.sort((a, b) => a.i - b.i || a.v - b.v); return { seed, teile: gew.map(x => ({ i: x.i, s: x.s })), max: summe };
 }
 export const baueProbe = (inhalt, kap, teile) => teile.map(t => { const a = bereite(inhalt.probe[t.i], t.s, kap.fach); return { ...a, punkte: punkte(a) }; });

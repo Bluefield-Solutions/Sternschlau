@@ -23,7 +23,7 @@ const tzck = {
   ziele: ['Ich weiß, wann ich tz und ck schreibe.', 'Ich spreche Wörter mit tz und ck in Silben.', 'Ich kenne Merkwörter mit V, X und Y.'],
   lp: ['D1/2 4.4'], lehrplan: 'Deutsch 1/2: 4.4 Wörter des Grundwortschatzes mit Rechtschreibbesonderheiten: tz, ck, V, X, Y, ai; Trennen von ck am Zeilenende ist Zusatz (Jahrgangsstufe 3/4)',
   lernen: [
-    { t: 'text', titel: 'Zwei Extrawürste', bild: ['cat', 'coat'], text: 'Du weißt schon: Nach einem kurzen Vokal kommt ein doppelter Konsonant.\nAber **kk** und **zz** gibt es bei uns fast nie. Dafür gibt es:\n**ck** wie in Ja**ck**e und **tz** wie in Ka**tz**e.', merke: 'Statt kk schreibst du ck. Statt zz schreibst du tz.' },
+    { t: 'text', titel: 'Zwei Extrawürste', bild: ['cat', 'coat'], text: 'Du weißt schon: Nach einem kurzen Vokal kommt oft ein doppelter Konsonant.\nAber **kk** und **zz** gibt es bei uns fast nie. Dafür gibt es:\n**ck** wie in Ja**ck**e und **tz** wie in Ka**tz**e.', merke: 'Statt kk schreibst du ck. Statt zz schreibst du tz.' },
     { t: 'text', titel: 'Ein alter Merkspruch', bild: 'scroll', text: '„Nach **l, n, r**, das merke ja,\nsteht nie **tz** und nie **ck**!“\nHo**l**z, ta**n**zen, He**r**z. Wo**l**ke, Ba**n**k, Gu**r**ke. Stimmt genau!' },
     { t: 'schritte', titel: 'So prüfst du', schritte: [{ text: 'Du willst **Blitz** schreiben. z oder tz?', bild: 'high-voltage' }, { text: 'Was steht davor? Ein **i**, und es klingt kurz.', bild: 'ear' }, { text: 'Kurzer Vokal: Also Bli**tz**!', bild: 'check-mark' }] },
     { t: 'text', titel: 'Zusatz: Wer lässt sich trennen?', bild: 'scissors', text: 'Passt ein Wort nicht mehr in die Zeile, darfst du es trennen. Das übst du in der 3. Klasse. Hier schon der Trick:\n**tz** wird zerschnitten: ~Kat-ze~, ~Müt-ze~.\n**ck** hält fest zusammen: ~Ja-cke~, ~Schne-cke~.' },
@@ -73,7 +73,7 @@ const tzck = {
     P(3, E('Schreibe den Satz richtig: „Die Schneke ist dik.“', ['Die Schnecke ist dick.'], 'Zwei kurze Vokale!', 'Schne**ck**e und di**ck**.')),
     P(4, D('Der Vater putzt die schmutzige Jacke.', 'Denk an tz, ck und ein Merkwort.', '**V**ater, pu**tz**t, schmu**tz**ige, Ja**ck**e.', satzD)),
     P(2, L('Welche Buchstaben fehlen?', 'der H{ai}, der M{ai}', ['ei', 'ay'], 'Denk an den Kaiser.', 'Hai und Mai sind Merkwörter mit **ai**.')),
-    P(2, L('Schreibe das fehlende Wort selbst.', 'Das Auto steht nicht mehr. Papa will es vor dem Haus {parken}.', null, 'Was macht man mit dem Auto, wenn man angekommen ist? Sprich das r deutlich.', 'pa**r**ken: Das r nach dem Vokal hört man kaum. Und nach **r** steht nur k, nicht ck.', { bild: 'automobile' })),
+    P(2, L('Schreibe das fehlende Wort selbst.', 'Wir sind wieder daheim. Papa stellt das Auto vor dem Haus ab. Er will dort {parken/Parken}.', null, 'Was macht man mit dem Auto, wenn man angekommen ist? Sprich das r deutlich.', 'pa**r**ken: Das r nach dem Vokal hört man kaum. Und nach **r** steht nur k, nicht ck.', { bild: 'automobile' })),
   ],
 };
 
@@ -134,7 +134,7 @@ const zusam = {
     P(6, S('Was ist es? Sortiere.', { 'ein Tier': ['Goldfisch', 'Haushund'], 'ein Essen': ['Fischbrötchen', 'Hundefutter'], 'ein Haus': ['Vogelhaus', 'Schneckenhaus'] }, 'Das letzte Wort sagt, was es ist.', 'Gold**fisch** und Haus**hund** sind Tiere. Fisch**brötchen** isst du, Hunde**futter** frisst der Hund. Vogel**haus** und Schnecken**haus** sind Häuser.')),
     P(4, L('Zerlege die Nomen. Schreibe beide Teile auf.', 'Handtuch = {Hand} + {Tuch}, Obstsalat = {Obst} + {Salat}', null, 'Beide Teile sind Nomen. Beide schreibst du groß.', 'Hand + Tuch, Obst + Salat.')),
     P(5, K('Tippe alle zusammengesetzten Nomen an. Es sind fünf.', 'Auf dem [Schulhof] parkt ein [Feuerwehrauto]. Ein Mann mit [Handschuhen] rettet eine Katze vom [Apfelbaum]. Sie bekommt [Katzenfutter].', 'Suche in jedem Nomen nach zwei Wörtern.', 'Schulhof, Feuerwehrauto, Handschuhen, Apfelbaum, Katzenfutter.')),
-    P(4, B('Stimmt das?', [['Ein Goldfisch ist ein Fisch.', true], ['Ein Fußball ist ein Fuß.', false], ['Ein Schuhhaus zieht man an die Füße.', false], ['In der Mitte steht kein großer Buchstabe.', true]], 'Hinten steht, was es ist.', 'Ein Fuß**ball** ist ein Ball. In einem Schuh**haus** kauft man Schuhe.')),
+    P(4, B('Stimmt das?', [['Ein Goldfisch ist ein Fisch.', true], ['Ein Fußball ist ein Fuß.', false], ['Ein Schuhhaus zieht man an die Füße.', false], ['Mitten in **Schuhhaus** steht kein großer Buchstabe.', true]], 'Hinten steht, was es ist.', 'Ein Fuß**ball** ist ein Ball. In einem Schuh**haus** kauft man Schuhe.')),
     P(3, W('Was ist ein **Käsekuchen**?', ['ein Kuchen', 'ein Käse', 'ein Kuchenteller'], 'Welches Wort steht hinten?', 'Hinten steht **Kuchen**. Es ist ein Kuchen.')),
     P(4, L('Bilde zusammengesetzte Nomen. Schreibe selbst.', 'Eine Tür am Haus ist eine {Haustür}. Ein Saft aus Äpfeln ist ein {Apfelsaft}.', null, 'Hinten steht, was es ist: Tür, Saft.', 'Haustür, Apfelsaft.')),
     P(3, M('Welche Wörter sind falsch geschrieben? Kreuze alle an.', ['Schnee Mann', 'HandTuch', 'fußball'], ['Tischbein', 'Milchzahn'], 'Ein Wort, vorn groß, ohne Lücke.', 'Richtig: Schneemann, Handtuch, Fußball.')),

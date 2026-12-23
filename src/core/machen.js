@@ -82,8 +82,8 @@ export const MACHEN = {
   klatschen: {
     bereite(a) { a.soll = a.silben ? a.silben.split('-').length : schlaege(a.werte).length; },
     teile: () => 2, da: (a, w) => (w?.z?.length || 0) >= Math.min(2, a.soll),
-    bewerte(a, w) { const z = w?.z || []; if (a.silben) return gib([z.length === a.soll], { sag: `Du hast ${z.length}-mal geklatscht. Sprich das Wort langsam und klatsche bei jeder Silbe.` }); const s = schlaege(a.werte); return gib(rhythmusOk(s, z), { sag: z.length !== s.length ? `Du hast ${z.length}-mal geschlagen, es sind ${s.length} Schläge.` : 'Die Zahl der Schläge stimmt. Achte auf lange und kurze Abstände.' }); },
-    loesung: a => (a.silben ? `~${a.silben}~ hat ${a.soll} ${a.soll === 1 ? 'Silbe' : 'Silben'}.` : `${a.soll} Schläge, genau in diesem Takt.`),
+    bewerte(a, w) { const z = w?.z || []; if (a.silben) return gib([z.length === a.soll], { sag: `Du hast ${z.length}-mal geklatscht. Sprich das Wort langsam und klatsche bei jeder Silbe.` }); const s = schlaege(a.werte); return gib(rhythmusOk(s, z), { sag: z.length !== s.length ? `Du hast ${z.length}-mal geschlagen, es sind ${s.length} Töne.` : 'Die Zahl der Töne stimmt. Achte auf lange und kurze Abstände.' }); },
+    loesung: a => (a.silben ? `~${a.silben}~ hat ${a.soll} ${a.soll === 1 ? 'Silbe' : 'Silben'}.` : `${a.soll}-mal klopfen, genau in diesem Rhythmus.`),
     muster: (a, f) => ({ z: a.silben ? Array.from({ length: a.soll + (f ? 2 : 0) }, (_, i) => i * 400) : schlaege(a.werte).map(x => x * 600).concat(f ? [9999, 10500] : []) }),
   },
   /** Töne auf dem Stabspiel nachspielen. still:true = nur nach Noten, ohne Vorspielen */
@@ -135,6 +135,6 @@ export const MACHEN = {
 };
 export const gross = s => String(s)[0].toUpperCase() + String(s).slice(1);
 export const gewicht = g => (g >= 1000 && g % 1000 === 0 ? `${g / 1000} kg` : `${g} g`);
-export const tonname = x => { const m = String(x).match(/^([a-h])(is|es|s)?('*)$/); return m ? (m[1] + (m[2] || '')) + (m[3].length > 1 ? "''" : "'") : x; };
+export const tonname = x => { const m = String(x).match(/^([a-h])(is|es|s)?('*)$/); return m ? (m[1] + (m[2] || '')) + m[3] : x; };
 /** Diese Arten zählen immer als geschafft und stehen nicht in Proben. */
 export const MITMACH = ['sprechen', 'spur', 'klatschen', 'bewegen', 'zeichnen'];

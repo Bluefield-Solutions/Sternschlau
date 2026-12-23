@@ -1,6 +1,6 @@
 # Übergabe: eigene Vorlesestimme
 
-Stand 23.12.2026, 18:20 Uhr (17:20 UTC). Diese Datei beschreibt, was läuft, was fertig ist und wie es weitergeht. Nach der Übernahme in `main` kann sie gelöscht werden.
+Stand 23.12.2026, abends. Diese Datei beschreibt, was läuft, was fertig ist und wie es weitergeht. Nach der Übernahme in `main` kann sie gelöscht werden.
 
 ## Ziel
 
@@ -10,7 +10,7 @@ Die App liest bisher mit der Stimme des Geräts vor, und die klingt schlecht. Si
 
 - Nur ein gesammelter Push nach `main`, und zwar erst, wenn Klasse 1 und Klasse 3 komplett fertig und geprüft sind. Vorher bleibt die alte Fassung online.
 - Sparsam mit GitHub umgehen. Pushes auf `stimme` nur, wenn ein neuer Einsprech-Lauf nötig ist.
-- Reihenfolge: Klasse 1 und Bedientexte, dann Klasse 3, zuletzt Klasse 2 und 4. Bis dahin liest dort das Gerät.
+- Reihenfolge: Klasse 1 und Bedientexte, dann Klasse 3, dann Klasse 2, zuletzt Klasse 4. Bis dahin liest dort das Gerät.
 - Übernahme in `main` nur nach ausdrücklicher Freigabe. Jeder Push auf `main` stellt die App neu bereit.
 - Das Repository ist öffentlich: keine Namen von Kindern, keine Zugangsdaten.
 
@@ -18,16 +18,18 @@ Die App liest bisher mit der Stimme des Geräts vor, und die klingt schlecht. Si
 
 Alles läuft auf GitHub ohne weiteres Zutun, eine offene Claude-Sitzung ist dafür nicht nötig.
 
-| Lauf (Actions, „Stimme“) | Inhalt | Stand |
-|---|---|---|
-| [51359647124](https://github.com/Bluefield-Solutions/Sternschlau/actions/runs/51359647124) | Klasse 1 und Bedientexte, 33.987 Sätze, 50 Teile | läuft, um 18:11 Uhr 41 von 50 Teilen eingesprochen, Ende geschätzt gegen 22 Uhr |
-| der wartende, Auftrag `klasse1-3` | Klasse 3 und geänderte Sätze aus Klasse 1, rund 67.700 Sätze, 50 Teile | wartet, bis der erste fertig ist, danach geschätzt fünf bis sechs Stunden |
+| Lauf (Actions, „Stimme“) | Inhalt |
+|---|---|
+| [51359647124](https://github.com/Bluefield-Solutions/Sternschlau/actions/runs/51359647124) | Klasse 1 und Bedientexte |
+| danach, Auftrag `klasse1-2-3` | Klasse 3, Klasse 2 und die Sätze aus Klasse 1, deren Text bei der Korrekturlesung geändert wurde. Zusammen rund 105.000 Sätze, 50 Teile, je Teil gerechnet drei bis vier Stunden |
 
-Die Läufe warten aufeinander (`concurrency: stimme`). Der zweite sieht nach, was schon in der Ablage liegt, und spricht nur, was fehlt oder dessen Aussprache geändert wurde. **Während beide laufen oder warten, `tools/stimme/auftrag.json` nicht noch einmal hochladen:** GitHub hält nur einen wartenden Lauf und verwirft den älteren.
+Der Auftrag `klasse1-3` (Lauf 51391665410) hatte noch nicht begonnen und wurde durch `klasse1-2-3` ersetzt: Er hätte die Texte vor der Korrekturlesung eingesprochen.
+
+Die Läufe warten aufeinander (`concurrency: stimme`). Der zweite sieht nach, was schon in der Ablage liegt, und spricht nur, was fehlt oder dessen Aussprache geändert wurde. **Solange einer läuft und einer wartet, `tools/stimme/auftrag.json` nicht noch einmal hochladen:** GitHub hält nur einen wartenden Lauf und verwirft den älteren.
 
 Viele Jobs enden nach Sekunden mit „skipped“. Das ist gewollt: Ein Teil der zugeteilten Rechner ist fünfmal langsamer und gibt sofort auf. Für jeden Teil gibt es fünf Versuche, der erste schnelle Rechner übernimmt ihn.
 
-Im Lauf 51359647124 griff die Sperre gegen Doppelarbeit nicht: GitHub lässt gleichnamige Artefakte zu, deshalb wurden viele Teile mehrfach gesprochen. Das kostet dort nur Zeit. Seit dem Auftrag `klasse1-3` fragt jeder Rechner vorher ab, ob der Teil vergeben ist, und bei gleichzeitiger Meldung macht nur der erste weiter. Die Abfrage ist gegen die echten Daten des Laufs getestet, im Betrieb auf GitHub noch nicht.
+Im Lauf 51359647124 griff die Sperre gegen Doppelarbeit nicht: GitHub lässt gleichnamige Artefakte zu, deshalb wurden viele Teile mehrfach gesprochen. Das kostet dort nur Zeit. Ab dem Auftrag `klasse1-2-3` fragt jeder Rechner vorher ab, ob der Teil vergeben ist, und bei gleichzeitiger Meldung macht nur der erste weiter. Die Abfrage ist gegen die echten Daten des Laufs getestet, im Betrieb auf GitHub noch nicht.
 
 Damit ein Lauf neu ausgelöst wird, muss sich `auftrag.json` ändern, zum Beispiel der `name`.
 
@@ -55,7 +57,7 @@ Nicht geprüft:
 
 ## So geht es weiter
 
-1. Beide Läufe abwarten. Danach im Protokoll von „vorbereiten“ und in `-bericht.jsonl` nachsehen, wie viele Sätze offen oder auffällig sind.
+1. Die Läufe abwarten. Danach im Protokoll von „vorbereiten“ und in `-bericht.jsonl` nachsehen, wie viele Sätze offen oder auffällig sind.
 2. Fehlen ganze Teile: `auftrag.json` auf dem Zweig `stimme` unverändert lassen bis auf einen neuen `name` (zum Beispiel `rest1`) und einmal hochladen. Es wird nur gesprochen, was fehlt.
 3. Aufnahmen holen, packen, bauen (auf einem Rechner mit etwa 5 GB freiem Platz):
 
@@ -63,14 +65,22 @@ Nicht geprüft:
    npm ci
    mkdir -p tmp/lager tmp/ton && gh release download stimme-lager -p '*.tar' -D tmp/lager
    for f in $(ls tmp/lager/*.tar | sed -E 's/(.*-)([0-9]+)\.tar$/\2 &/' | sort -n | cut -d' ' -f2); do tar -xf "$f" -C tmp/ton; done
-   node tools/stimme/sammle.mjs 1,3 16 tmp/liste.json && node tools/stimme/packe.mjs tmp/liste.json tmp/ton
+   node tools/stimme/sammle.mjs 1,2,3 16 tmp/liste.json && node tools/stimme/packe.mjs tmp/liste.json tmp/ton
    npm run app
    ```
 
    `packe.mjs` meldet am Ende „ohne Aufnahme“. Die Zahl soll nahe null liegen.
 4. Prüfen (Abschnitt unten), eine Stichprobe selbst anhören.
 5. Freigabe des Auftraggebers einholen, dann [Pull Request 1](https://github.com/Bluefield-Solutions/Sternschlau/pull/1) übernehmen. Danach die Online-Fassung prüfen: https://bluefield-solutions.github.io/Sternschlau/
-6. Klasse 2 und 4 einsprechen (`"klassen": "1,2,3,4"`).
+6. Klasse 4 erst korrekturlesen (Karten, Übungen, restliche Proben), dann einsprechen (`"klassen": "1,2,3,4"`).
+
+## Qualitätsprüfung vom 23.12.2026
+
+- **Inhalte:** Alle Karten, Übungen und Proben der Klassen 1 bis 3 einmal vollständig gelesen (Baukastenaufgaben mit je einem Beispiel), dazu eine Stichprobe aus Klasse 4. Rund 120 Stellen berichtigt. Klasse 4 ist sonst noch nicht gelesen.
+- **Bewertung:** Schreibweisen von Zahlen, Uhrzeiten, Einheiten und „Rest“ werden erkannt, falsche Groß- und Kleinschreibung gibt den halben Punkt mit Hinweis, eine falsche Ziffer beim schriftlichen Rechnen kostet nicht alles.
+- **Proben:** 1.180 leer abgegebene Proben ergeben 0 Punkte, keine doppelten Aufgaben, Raten bringt im Mittel 16 bis 24 %.
+- **Elternbereich:** Der Wochenbericht nennt Übungsproben und empfiehlt nach einer schwachen Probe, die Fehler gemeinsam anzusehen.
+- **Bedienung:** Baumhaus (Möbel lagen durch einen doppelten Klassennamen falsch) und Bildschirmtastatur (zu schmale Leertaste) repariert. Beides ist in der Fassung auf `main` noch fehlerhaft.
 
 ## Prüfwerkzeuge
 
@@ -79,6 +89,11 @@ Aus dem Projektordner starten, vorher `node tools/server.mjs 4182 dist/app` im H
 | Befehl | Zweck |
 |---|---|
 | `npm run pruefe` | Inhalte aller Klassen |
+| `node tools/test/loesbar.mjs` | Baukästen: gleiche sichtbare Aufgabe mit verschiedenen Lösungen |
+| `node tools/test/probelauf.cjs 375 667 a kind2 k3-hsu-auge halb` | ganze Probe bis zur Auswertung (`gut`, `halb`, `leer`) |
+| `node tools/test/elternlauf.cjs 820 1180 t` | Elternbereich mit Ergebnissen |
+| `node tools/test/hauslauf.cjs 375 667 h` | Baumhaus durchklicken |
+| `node tools/test/bedienung.cjs`, `tastatur.cjs`, `arten.cjs`, `rollen.cjs` (jeweils Breite, Höhe) | Überlauf, Knopfgrößen, Tastatur, alle Aufgabenarten, nötiges Rollen |
 | `node tools/test/deckung.cjs <klasse> <teil> <teile> [sekunden]`, dann `bash tools/test/stumm.sh` | Kapitel durchlaufen, Sätze ohne Aufnahme melden |
 | `node tools/test/probe-deckung.cjs` | dasselbe für eine Probe |
 | `node tools/test/fluss.cjs` | einmal durch alle Hauptwege |
@@ -91,6 +106,6 @@ Aus dem Projektordner starten, vorher `node tools/server.mjs 4182 dist/app` im H
 
 ## Offene Punkte
 
-- **Größe:** Klasse 1 und 3 ergeben gerechnet rund 0,6 GB. Alle vier Klassen lägen bei 1,1 bis 1,2 GB und damit über der Grenze von GitHub Pages (1 GB). Vor Klasse 2 und 4 die Tonrate senken (etwa 16 kbit/s) oder weniger Satzfassungen einsprechen.
+- **Größe:** Klasse 1 und 3 ergeben gerechnet rund 0,6 GB. Mit Klasse 2 sind es rund 0,8 GB. Alle vier Klassen lägen bei 1,1 bis 1,2 GB und damit über der Grenze von GitHub Pages (1 GB). Vor Klasse 4 die Tonrate senken (etwa 16 kbit/s) oder weniger Satzfassungen einsprechen.
 - **Buchstaben:** Die Stimme sagt den Namen („Emm“), nicht den Laut („mmm“). Ob das beim Lesenlernen stört, muss ein Test mit Kindern zeigen.
 - **Texte ändern:** Jede Änderung an einem Satz macht seine Aufnahme ungültig, dann liest das Gerät. Aufgaben nur hinten anhängen, nie umsortieren, weil Spielstände sich Aufgabennummern merken.

@@ -18,7 +18,7 @@ const abc2 = {
   lernen: [
     { t: 'text', titel: 'Wozu ist das ABC gut?', bild: 'books', text: 'Stell dir ein Lexikon vor, in dem alle Wörter durcheinanderliegen. Du würdest nie etwas finden!\nDarum stehen Wörter immer in derselben Reihe: **A B C D E F G H I J K L M N O P Q R S T U V W X Y Z**.' },
     { t: 'text', titel: 'Wer kann allein klingen?', bild: 'microphone', text: '**Vokale** klingen ganz von allein: **a, e, i, o, u** und auch **ä, ö, ü**.\nAlle anderen Buchstaben heißen **Konsonanten**. Sprich ein B oder K: Es klingt immer ein kleiner Vokal mit!', merke: 'Vokale: a, e, i, o, u und ä, ö, ü. Alle anderen Buchstaben sind Konsonanten.' },
-    { t: 'text', titel: 'Umlaute und Zwielaute', bild: ['bear', 'owl', 'house'], text: '**Umlaute** tragen zwei Punkte: **ä, ö, ü**.\n**Zwielaute** sind zwei Vokale, die zusammenkleben: **au, ei, eu**.\nLöwe hat einen Umlaut, Haus hat einen Zwielaut.' },
+    { t: 'text', titel: 'Umlaute und Zwielaute', bild: ['bear', 'owl', 'house'], text: '**Umlaute** tragen zwei Punkte: **ä, ö, ü**.\n**Zwielaute** sind zwei Vokale, die zusammenkleben: **au, ei, eu, äu**.\nLöwe hat einen Umlaut, Haus hat einen Zwielaut.' },
     { t: 'schritte', titel: 'Wenn der erste Buchstabe gleich ist', schritte: [{ text: 'Hund, Hand, Hose: Alle beginnen mit H. Und jetzt?', bild: 'thinking-face' }, { text: 'Schau auf den **zweiten** Buchstaben: H**u**nd, H**a**nd, H**o**se.', bild: 'magnifying-glass-tilted-left' }, { text: 'a kommt vor o, o kommt vor u. Also: **Hand, Hose, Hund**.', bild: 'check-mark' }] },
     { t: 'schritte', titel: 'So schlägst du ein Wort nach', schritte: [{ text: 'Du suchst **Mütze**. Schlage bei **M** auf.', bild: 'open-book' }, { text: 'Schau auf den zweiten Buchstaben. Das **ü** steht dort, wo auch **u** steht.', bild: 'magnifying-glass-tilted-left' }, { text: 'Fahre mit dem Finger die Spalte hinunter. Gefunden!', bild: 'index-pointing-up' }] },
     { t: 'frage', item: W('Welches Wort steht im Wörterbuch zuerst?', ['Birne', 'Buch', 'Boot'], 'Alle beginnen mit B. Schau auf den zweiten Buchstaben.', 'i kommt vor o und u. Also steht **Birne** zuerst.') },
@@ -91,7 +91,7 @@ const nomen2 = {
     { t: 'frage', item: W('Was ist die Mehrzahl von **das Kind**?', ['die Kinder', 'die Kinds', 'das Kinder', 'die Kinden'], 'Sprich: ein Kind, viele …', 'das Kind – **die Kinder**.') },
     { t: 'frage', item: S('Einzahl oder Mehrzahl?', { Einzahl: ['der Baum', 'das Buch', 'die Maus'], Mehrzahl: ['die Autos', 'die Tische', 'die Blumen'] }, 'Eins oder viele?', 'Die Maus ist nur eine. Der Artikel die kann auch in der Einzahl stehen.') },
     { t: 'text', titel: 'Ein Ding, viele Namen', bild: 'bread', text: 'Beim Bäcker sagst du **Semmel**, **Brötchen** oder **Weckla**. Das hängt davon ab, wo du wohnst. So eine Sprache heißt **Dialekt**. Auch der Satz ist oft anders: „Kommst mit?“ statt „Kommst du mit?“\nIn anderen Ländern klingt es wieder anders. Manche haben sogar andere Buchstaben: Auf Russisch schreibt man Mama so: **мама**.\nWelche Sprachen kennst du?' },
-    { t: 'wusste', bild: 'people-hugging', text: 'Manche Nomen gibt es nur in der Mehrzahl: die **Eltern**, die **Ferien**, die **Leute**. Ein „Ferie“ hat noch niemand gehabt!' },
+    { t: 'wusste', bild: 'people-hugging', text: 'Manche Nomen gibt es nur in der Mehrzahl: die **Eltern**, die **Ferien**, die **Leute**. Eine „Ferie“ hat noch niemand gehabt!' },
   ],
   ueben: [
     ...s(1,
