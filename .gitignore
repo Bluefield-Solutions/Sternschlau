@@ -12,3 +12,6 @@ sternschlau-*.json
 research/lehrplan-wortlaut/
 __pycache__/
 .DS_Store
+
+# Eingesprochene Stimme: entsteht mit tools/stimme, zu groß für das Repository
+assets/stimme/

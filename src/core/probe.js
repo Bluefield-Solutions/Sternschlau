@@ -1,6 +1,6 @@
 // Klassenarbeiten zusammenstellen und benoten.
 import { bereite, bewerte, punkte } from './aufgabe.js';
-import { hash, zufall } from './zufall.js';
+import { hash, zufall, FASSUNGEN, saatFuer } from './zufall.js';
 import { KERN } from '../content/plan.js';
 
 /** Regel für Übungsproben je Kind: Dauer in Minuten und ob es eine Note gibt. Ohne Auswahl gilt die Vorgabe (45 Minuten mit Note). In den kleinen Fächern (alles außer Deutsch, Mathe, HSU) höchstens e.neben Minuten. In Englisch zählt der eigene Schalter. */
@@ -23,7 +23,7 @@ const MIND = 5, GROSS = 5;
 /** Stellt eine Probe zusammen. alt = Aufgabennummern der letzten Probe, alt0 = der vorletzten, damit jeder Durchgang anders ist. */
 export function stelleProbe(inhalt, kap, { dauer = 45, alt = [], alt0 = [], seed = (Math.random() * 1e9) | 0 } = {}) {
   const r = zufall(seed); const ziel = zielPunkte(kap, dauer); const kurz = dauer < 45; const pool = [];
-  inhalt.probe.forEach((roh, i) => { const n = roh.gen ? 2 : 1; for (let v = 0; v < n; v++) { const s = hash(`${seed}/${i}/${v}`); const a = bereite(roh, s, kap.fach); pool.push({ i, v, s, a, p: punkte(a), w: r.n() + (roh.gen ? 0 : alt.includes(i) ? 2.6 : alt0.includes(i) ? 1.2 : 0) + v * 1.5 + (kurz && punkte(a) >= GROSS ? .8 : 0) }); } });
+  inhalt.probe.forEach((roh, i) => { const n = roh.gen ? 2 : 1; for (let v = 0; v < n; v++) { const h = hash(`${seed}/${i}`), s = roh.gen ? saatFuer((h % FASSUNGEN) + v * 5) : hash(`${seed}/${i}/${v}`); const a = bereite(roh, s, kap.fach); pool.push({ i, v, s, a, p: punkte(a), w: r.n() + (roh.gen ? 0 : alt.includes(i) ? 2.6 : alt0.includes(i) ? 1.2 : 0) + v * 1.5 + (kurz && punkte(a) >= GROSS ? .8 : 0) }); } });
   const gew = []; let summe = 0; const typ = {}; const hat = new Set();
   const nimm = x => { gew.push(x); summe += x.p; typ[x.a.t] = (typ[x.a.t] || 0) + 1; hat.add(x.i); };
   const gross = pool.filter(x => x.a.t === 'schreiben').sort((a, b) => a.w - b.w); if (gross.length && gross[0].p <= ziel * .6 && r.chance(gross[0].p >= 10 ? 1 : .85)) nimm(gross[0]);

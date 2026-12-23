@@ -1,5 +1,5 @@
-// Vorlesen und Spracherkennung. Zuerst die Claude-Stimme (falls die Seite sie bekommt), sonst die Stimme des Geräts.
-import { stand } from './speicher.js';
+// Vorlesen und Spracherkennung. Zuerst die eingesprochene Stimme (tonstimme.js), dann die Claude-Stimme (falls die Seite sie bekommt), zuletzt die Stimme des Geräts.
+import { stand } from './speicher.js'; import { besorge, hatTonstimme, saetze, spiele, tonstimmeStopp } from './tonstimme.js';
 
 let ct = null, ctAus = 0; const hoerer = new Set(); let spricht = false, lauf = 0;
 const melde = b => { if (spricht !== b) { spricht = b; hoerer.forEach(h => h(b)); } };
@@ -8,11 +8,12 @@ let dikt = null; let kid = null;
 /** Wessen Bildschirm ist offen? Daran hängt, ob Texte von selbst vorgelesen werden. */
 export const setzeKind = id => { kid = id || null; }; export const autoAn = () => !!kid && !!stand().eltern.vorlesen[kid];
 export async function verbindeStimme() { globalThis.claude?.use?.('dictation')?.then?.(d => { dikt = d || null; }, () => {}); try { ct = (await globalThis.claude?.use?.('tts')) || null; } catch { ct = null; } return !!ct; }
-export const stimmeQuelle = () => (ct && Date.now() > ctAus && stand().eltern.stimme !== 'geraet' ? 'claude' : geraet() ? 'geraet' : 'keine');
+export const stimmeQuelle = () => (hatTonstimme() && stand().eltern.stimme !== 'geraet' ? 'eigen' : ct && Date.now() > ctAus && stand().eltern.stimme !== 'geraet' ? 'claude' : geraet() ? 'geraet' : 'keine');
 const geraet = () => !!globalThis.speechSynthesis && !!globalThis.SpeechSynthesisUtterance;
 let stimmen = []; const ladeStimmen = () => { try { stimmen = speechSynthesis.getVoices(); } catch { stimmen = []; } }; if (geraet()) { ladeStimmen(); try { speechSynthesis.addEventListener('voiceschanged', ladeStimmen); } catch { speechSynthesis.onvoiceschanged = ladeStimmen; } }
-function stimmeFuer(lang) { const l = stimmen.filter(v => v.lang?.toLowerCase().replace('_', '-').startsWith(lang)); if (lang === 'en') l.sort((a, b) => (/GB/i.test(b.lang) ? 1 : 0) - (/GB/i.test(a.lang) ? 1 : 0)); return l.find(v => /natural|neural|premium|enhanced|google/i.test(v.name)) || l.find(v => /anna|petra|katja|hedda|serena|kate|daniel/i.test(v.name)) || l[0] || null; }
-export const hatStimme = lang => stimmeQuelle() === 'claude' || stimmen.length === 0 || !!stimmeFuer(lang);
+const GUT = /natural|neural|premium|enhanced|erweitert|siri|google/i; // iPad und iPhone nennen die besseren Stimmen auf Deutsch „(Erweitert)“ oder „(Premium)“
+function stimmeFuer(lang) { const l = stimmen.filter(v => v.lang?.toLowerCase().replace('_', '-').startsWith(lang)); if (lang === 'en') l.sort((a, b) => (/GB/i.test(b.lang) ? 1 : 0) - (/GB/i.test(a.lang) ? 1 : 0)); return l.find(v => GUT.test(v.name + ' ' + v.voiceURI)) || l.find(v => /anna|petra|katja|hedda|serena|kate|daniel/i.test(v.name)) || l[0] || null; }
+export const hatStimme = lang => ['eigen', 'claude'].includes(stimmeQuelle()) || stimmen.length === 0 || !!stimmeFuer(lang);
 
 /** Macht aus Aufgabentext gut sprechbaren Text. */
 export function sprechtext(t, lang = 'de') {
@@ -25,18 +26,26 @@ export function sprechtext(t, lang = 'de') {
   }
   return s.replace(/[„“"]/g, '').replace(/[ \t]+/g, ' ').replace(/\n+/g, '. ').replace(/([.!?:,])\s*\./g, '$1').trim();
 }
-export function schweig() { lauf++; try { ct?.stop?.(); } catch { /* egal */ } try { globalThis.speechSynthesis?.cancel(); } catch { /* egal */ } melde(false); }
+export function schweig() { lauf++; tonstimmeStopp(); try { ct?.stop?.(); } catch { /* egal */ } try { globalThis.speechSynthesis?.cancel(); } catch { /* egal */ } melde(false); }
 function perGeraet(text, lang, nr) {
   return new Promise(ok => {
     if (!geraet()) return ok(); const teile = text.match(/[^.!?]+[.!?]*\s*/g) || [text]; const pakete = []; for (const t of teile) { if (pakete.length && (pakete.at(-1) + t).length < 180) pakete[pakete.length - 1] += t; else pakete.push(t); }
     let i = 0; const weiter = () => { if (nr !== lauf || i >= pakete.length) { ok(); return; } const u = new SpeechSynthesisUtterance(pakete[i++]); u.lang = lang === 'en' ? 'en-GB' : 'de-DE'; const v = stimmeFuer(lang); if (v) u.voice = v; u.rate = stand().eltern.tempo * (lang === 'en' ? .9 : 1); u.pitch = 1.03; let z = setTimeout(() => { u.onend = u.onerror = null; weiter(); }, 1500 + pakete[i - 1].length * 160); u.onend = u.onerror = () => { clearTimeout(z); weiter(); }; try { speechSynthesis.speak(u); } catch { clearTimeout(z); ok(); } }; weiter();
   });
 }
+/** Vornamen stehen in keiner Aufnahme: „Hallo Mia!“ wird zu „Hallo!“. */
+function ohneNamen(s) { const N = Object.values(stand().kinder || {}).map(k => k.name).filter(Boolean); let t = s; for (const n of N) t = t.replace(new RegExp(`(,\\s*|\\s+|^)${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=[\\s,.!?:…]|$)`, 'gu'), ''); t = t.replace(/^[\s,]+/, '').trim(); return t === s ? null : /[\p{L}\d]/u.test(t) ? t[0].toUpperCase() + t.slice(1) : ''; }
 /** Liest vor. Ein neuer Aufruf unterbricht den alten. Mehrere Teile: [[text,'de'],[text,'en']] */
 export async function sprich(was, lang = 'de') {
   schweig(); const nr = ++lauf; const teile = (Array.isArray(was) ? was : [[was, lang]]).map(([t, l]) => [sprechtext(t, l || 'de'), l || 'de']).filter(x => x[0]); if (!teile.length) return; melde(true);
-  for (const [t, l] of teile) {
+  const eigen = stimmeQuelle() === 'eigen' ? await Promise.all(teile.map(([t, l]) => besorge(saetze(t), l, ohneNamen))) : []; let erster = true;
+  for (const [i, [t, l]] of teile.entries()) {
     if (nr !== lauf) return;
+    if (eigen[i]?.length) {
+      const fehlt = saetze(t).filter((_, q) => !eigen[i][q]); if (fehlt.length) (globalThis.SPTEST?.stumm ?? (() => {}))(fehlt, l);
+      let ging = true; for (const [q, x] of eigen[i].entries()) { if (nr !== lauf) return; if (x) ging = await spiele(x, stand().eltern.tempo / .95, erster ? 0 : q ? .16 : .3); else await perGeraet(saetze(t)[q], l, nr); if (!ging) break; erster = false; }
+      if (nr !== lauf) return; if (ging) continue; melde(false); return; // Ton noch nicht freigegeben: vor der ersten Berührung bleibt es still, wie bei jeder anderen Stimme
+    }
     if (ct && Date.now() > ctAus && stand().eltern.stimme !== 'geraet') {
       try { for (let i = 0; i < t.length; i += 1900) { await ct.speak(t.slice(i, i + 1900), { language: l, rate: Math.min(1.5, Math.max(.7, stand().eltern.tempo)) }); if (nr !== lauf) return; } continue; }
       catch (e) { if (nr !== lauf) return; const c = e?.code || e?.name || ''; if (/abort|cancel|stopp/i.test(c)) return; ctAus = Date.now() + (c === 'busy' ? 3e3 : c === 'rate_limited' ? 6e5 : 12e5); }

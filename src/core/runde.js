@@ -1,5 +1,5 @@
 // Stellt eine Übungsrunde zusammen: selten gesehene Aufgaben zuerst, Arten gemischt, wenig Ankreuzen.
-import { zufall } from './zufall.js';
+import { zufall, FASSUNGEN, saatFuer } from './zufall.js';
 
 /** Arten, bei denen nur eine vorgegebene Antwort angetippt wird. */
 export const ANKREUZEN = new Set(['wahl', 'mehrfach', 'wahrfalsch']);
@@ -10,7 +10,7 @@ export function waehleRunde(inhalt, stufe, gesehen = {}, n = 8, seed = (Math.ran
   const r = zufall(seed); const p = []; const G = grenzen(n);
   inhalt.ueben.forEach((x, i) => {
     if ((x.s || 1) !== stufe) return; const c = gesehen[i] || 0;
-    for (let q = 0; q < (x.gen ? 3 : 1); q++) { const s = r.int(1, 2e9); const art = x.gen ? x.gen(zufall(s)).t : x.t; p.push({ i, s, art, w: c * (x.gen ? .35 : 1) + r.n() * .9 + q * .8, t: x.gen ? 'gen' + i : x.t }); }
+    for (let q = 0; q < (x.gen ? 3 : 1); q++) { const s = x.gen ? saatFuer(r.int(0, FASSUNGEN - 1)) : r.int(1, 2e9); const art = x.gen ? x.gen(zufall(s)).t : x.t; p.push({ i, s, art, w: c * (x.gen ? .35 : 1) + r.n() * .9 + q * .8, t: x.gen ? 'gen' + i : x.t }); }
   });
   p.sort((a, b) => a.w - b.w); const l = [], z = {}; let wahl = 0, kreuz = 0;
   while (l.length < n && p.length) {

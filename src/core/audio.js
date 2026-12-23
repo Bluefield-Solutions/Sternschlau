@@ -1,6 +1,6 @@
 // Klänge der App: Rückmeldungen, Melodien und Geräusche für Aufgaben, Musik auf dem Weg und in den Spielen.
 // Grundlage sind echte Aufnahmen (orchester.js). Solange ein Paket noch lädt oder fehlt, springen Rechentöne ein.
-import { baueMischpult, hatInstr, hatSchlag, ladeTon, M, note, schlag, starteStueck, stoppAlles } from './orchester.js'; import { RUFE, STUECKE } from './stuecke.js'; import { beiSprache } from './sprache.js';
+import { baueMischpult, hatInstr, hatSchlag, ladeTon, M, note, schlag, starteStueck, stoppAlles } from './orchester.js'; import { RUFE, STUECKE } from './stuecke.js'; import { beiSprache } from './sprache.js'; import { verbindeTon } from './tonstimme.js';
 let ac = null, aus = null, effekt = null, musikG = null, an = true, stufe = 1, tonlaut = 2; const pegel = () => (an ? [.3, .5, .9][tonlaut] : 0);
 export function audio() { return ac; }
 /** Startet den Ton (nur nach einer Berührung möglich) und lädt die Klangpakete im Hintergrund. */
@@ -8,7 +8,7 @@ export function starteAudio() {
   if (!ac) { const K = globalThis.AudioContext || globalThis.webkitAudioContext; if (!K) return null; try { ac = new K({ latencyHint: 'interactive' }); } catch { try { ac = new K(); } catch { return null; } } baueMischpult(ac); aus = M.aus; effekt = M.effekt; effekt.gain.value = pegel(); musikG = M.musik; ladeTon('tasten').then(() => ladeTon('schlag')).then(() => ladeTon('musik')); }
   if (ac.state === 'suspended' || ac.state === 'interrupted') ac.resume().catch(() => {}); return ac;
 }
-export const ausgang = () => effekt;
+export const ausgang = () => effekt; verbindeTon(() => { const a = ac || starteAudio(); return a ? { ac: a, ziel: aus } : null; }); // Vorlesen läuft auch, wenn die Eltern die Töne ausgeschaltet haben
 /** laut: 1 leise, 2 normal */
 export function setzeTon(b, laut = tonlaut) { an = b; tonlaut = laut; if (effekt) effekt.gain.value = pegel(); if (!b) stoppAlles(); }
 /** Musiklautstärke der Eltern: 0 aus, 1 leise, 2 normal. Beim Vorlesen tritt die Musik zurück. */
