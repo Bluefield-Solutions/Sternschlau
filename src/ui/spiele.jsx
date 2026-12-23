@@ -15,6 +15,8 @@ function figurBild(f, px = 256) { return new Promise((ok, nein) => { const s = f
 
 const grenze = (S, kid) => (spielzeitVon(S, kid) || 0) * 60;
 /** Fundstücke eines Spiels: [Bild, Name, Satz] */
+// Gesprochen wird ein fester Satz, die Zahlen stehen im Bild
+const STERNSATZ = ['Schön, dass du gespielt hast!', 'Gut gespielt!', 'Das war richtig stark!', 'Drei Sterne! Das war meisterhaft!'];
 export const fundeVon = id => SPIELE.find(s => s.id === id)?.funde || [];
 const Stufenleiste = ({ st }) => <span class="sk-stufen" role="img" aria-label={`Stufe ${st.stufe} von ${STUFEN}`}>{Array.from({ length: STUFEN }, (_, i) => <i key={i} class={i + 1 < st.stufe ? 'war' : i + 1 === st.stufe ? 'an' : ''} />)}</span>;
 
@@ -68,7 +70,7 @@ function Spielrahmen({ spiel, stufe, kind, S, zu, nochmal, geh }) {
 function Ergebnis({ erg, spiel, stufe, kind, zu, geh, nochmal }) {
   const [t, sT] = useState(0); const f = erg.fund; const da = (spiel.gross ? kind.tickets : kind.chips) > 0; const [wie, sW] = useState(''); const oben = Math.max(erg.bis || 1, wie === 'leicht' ? Math.min(STUFEN, (erg.bis || 1) + (erg.auf ? 0 : 1)) : 1); const naechst = wie === 'schwer' ? Math.max(1, stufe - (kind.klasse0 <= 1 ? 1 : 0)) : erg.auf ? erg.bis : wie === 'leicht' ? Math.min(STUFEN, stufe + 1) : stufe;
   const sagWie = w => { if (wie) return; klang('plopp'); sW(w); aender(kind.id, k => { const x = k.spiele?.[spiel.id]; if (!x) return; x.wie = [stufe, w]; if (w === 'schwer') { x.sanft = 1; x.lang = 0; } if (w === 'leicht') { x.sanft = 0; x.stufe = Math.max(x.stufe, oben, Math.min(STUFEN, erg.auf ? erg.bis : stufe + 1)); } }); };
-  const sag = useMemo(() => [erg.sag || erg.text || 'Gut gespielt!', erg.auf ? `Stufe ${erg.bis} ist offen!` : '', f ? `Dein Fundstück: ${f[1]}. ${f[2]}` : ''].filter(Boolean).join(' '), []); useSag(sag, true, 900);
+  const sag = useMemo(() => [erg.sag && erg.sag !== erg.text ? erg.sag : STERNSATZ[erg.sterne] || 'Gut gespielt!', erg.auf ? `Stufe ${erg.bis} ist offen!` : '', f ? `Dein Fundstück: ${f[1]}. ${f[2]}` : ''].filter(Boolean).join(' '), []); useSag(sag, true, 900);
   useEffect(() => { const u = [setTimeout(() => { sT(1); if (erg.auf) klang('stufe'); }, 1100), setTimeout(() => { sT(2); if (f) klang('glitzer'); }, erg.auf ? 2000 : 1300)]; return () => u.forEach(clearTimeout); }, []);
   return <div class="sp-ergebnis"><Konfetti n={erg.sterne > 1 ? 70 : 30} /><section class="spe-karte" role="dialog" aria-label="Geschafft"><div class="e-sterne">{[1, 2, 3].map(i => <span key={i} class={'es' + i}><Stern an={erg.sterne >= i} g={i === 2 ? 76 : 58} /></span>)}</div><h2>{erg.sterne >= 3 ? 'Großartig!' : erg.sterne === 2 ? 'Geschafft!' : 'Schön gespielt!'}</h2>{erg.text && <p class="spe-text">{erg.text}</p>}{erg.meister && <p class="spe-rekord meister"><Bild n="gem-stone" g={28} />Meisterstern!</p>}{erg.neu ? <p class="spe-rekord"><Bild n="crown" g={26} />Neuer Rekord: {Math.round(erg.punkte)} Punkte</p> : erg.letztes > 0 && erg.punkte > erg.letztes ? <p class="spe-rekord">Letztes Mal {erg.letztes}, heute {Math.round(erg.punkte)} Punkte</p> : null}
     {erg.auf && t >= 1 && <p class="spe-stufe"><span>{erg.bis}</span>Stufe {erg.bis} ist offen!</p>}

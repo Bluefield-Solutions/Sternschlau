@@ -34,11 +34,11 @@ function perGeraet(text, lang, nr) {
   });
 }
 /** Vornamen stehen in keiner Aufnahme: „Hallo Mia!“ wird zu „Hallo!“. */
-function ohneNamen(s) { const N = Object.values(stand().kinder || {}).map(k => k.name).filter(Boolean); let t = s; for (const n of N) t = t.replace(new RegExp(`(,\\s*|\\s+|^)${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=[\\s,.!?:…]|$)`, 'gu'), ''); t = t.replace(/^[\s,]+/, '').trim(); return t === s ? null : /[\p{L}\d]/u.test(t) ? t[0].toUpperCase() + t.slice(1) : ''; }
+function ohneNamen(s) { const N = Object.values(stand().kinder || {}).flatMap(k => [k.name, k.figur?.name]).filter(Boolean); let t = s; for (const n of N) t = t.replace(new RegExp(`(,\\s*|\\s+|^)${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=[\\s,.!?:…]|$)`, 'gu'), ''); t = t.replace(/^[\s,]+/, '').trim(); return t === s ? null : /[\p{L}\d]/u.test(t) ? t[0].toUpperCase() + t.slice(1) : ''; }
 /** Liest vor. Ein neuer Aufruf unterbricht den alten. Mehrere Teile: [[text,'de'],[text,'en']] */
 export async function sprich(was, lang = 'de') {
   schweig(); const nr = ++lauf; const teile = (Array.isArray(was) ? was : [[was, lang]]).map(([t, l]) => [sprechtext(t, l || 'de'), l || 'de']).filter(x => x[0]); if (!teile.length) return; melde(true);
-  const eigen = stimmeQuelle() === 'eigen' ? await Promise.all(teile.map(([t, l]) => besorge(saetze(t), l, ohneNamen))) : []; let erster = true;
+  if (stimmeQuelle() === 'eigen') tonart('playback'); const eigen = stimmeQuelle() === 'eigen' ? await Promise.all(teile.map(([t, l]) => besorge(saetze(t), l, ohneNamen))) : []; let erster = true;
   for (const [i, [t, l]] of teile.entries()) {
     if (nr !== lauf) return;
     if (eigen[i]?.length) {
@@ -56,6 +56,8 @@ export async function sprich(was, lang = 'de') {
 }
 // ---------- Zuhören ----------
 const Erk = globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;
+// Auf iPhone und iPad schluckt der Stummschalter sonst die eigene Stimme. Zum Zuhören muss die Einstellung zurück, sonst bleibt das Mikrofon zu.
+const tonart = t => { try { const s = navigator.audioSession; if (s && s.type !== t) s.type = t; } catch { /* egal */ } };
 export const kannHoeren = () => !!Erk || !!dikt;
 /** Nimmt einen Satz auf. Ergebnis: Liste möglicher Texte; wirft 'keine-erlaubnis' | 'nichts' | 'fehler'. */
 export function hoere(lang = 'de', zwischen) {
@@ -72,7 +74,7 @@ function perDiktat(lang, zwischen) {
 }
 const p0 = {};
 function perBrowser(lang, zwischen) {
-  schweig(); let r; const p = new Promise((ok, nein) => {
+  schweig(); tonart('auto'); let r; const p = new Promise((ok, nein) => {
     if (!Erk) return nein(new Error('fehler')); r = new Erk(); r.lang = lang === 'en' ? 'en-GB' : 'de-DE'; r.interimResults = true; r.maxAlternatives = 4; let da = false; let wacht = 0; const wache = () => { clearTimeout(wacht); wacht = setTimeout(() => { try { r.abort(); } catch { /* egal */ } nein(new Error('nichts')); }, 12000); }; wache();
     r.onresult = e => { const x = e.results[e.results.length - 1]; if (x.isFinal) { clearTimeout(wacht); da = true; ok([...x].map(a => a.transcript)); } else { wache(); zwischen?.(x[0].transcript); } };
     r.onerror = e => nein(new Error(/not-allowed|service/.test(e.error) ? 'keine-erlaubnis' : e.error === 'no-speech' ? 'nichts' : 'fehler')); r.onend = () => { if (!da) nein(new Error('nichts')); }; try { r.start(); } catch { nein(new Error('fehler')); }

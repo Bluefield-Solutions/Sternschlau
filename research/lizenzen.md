@@ -22,6 +22,9 @@ Karten neu erzeugen: `node tools/karten.mjs tmp/geo-download <Ordner node_module
 | Bilder in Aufgaben und Oberfläche | Fluent Emoji (3D), © Microsoft Corporation (github.com/microsoft/fluentui-emoji), bezogen über `@iconify-json/fluent-emoji` bzw. das Repository | MIT; Urheberhinweis mitliefern |
 | Schriften Andika, Grandstander, Playwrite DE SAS, Playwrite DE Grund | bezogen über `@fontsource` | SIL Open Font License 1.1 |
 | Programmbibliotheken preact, three.js; Bauwerkzeug esbuild | npm | MIT |
+| Vorlesestimme | mit Qwen3-TTS erzeugt (`Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign` für die Stimmvorlage, `…-0.6B-Base` zum Einsprechen, huggingface.co); keine echte Person als Vorbild | Apache License 2.0 |
+| Tonwiedergabe `opus-decoder` (enthält libopus) | npm | MIT; libopus BSD-3-Clause |
+| Gegenhören beim Einsprechen (nicht in der App enthalten) | `Systran/faster-whisper-small` | MIT |
 
 ## Ergänzungen der Sachbilder (src/grafik/extra*.js)
 

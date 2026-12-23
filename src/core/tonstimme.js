@@ -4,7 +4,17 @@ import { OpusDecoder } from 'opus-decoder';
 const SP = (globalThis.SP ??= {}); const LAGER = 'stimme'; const RATE = 48000;
 
 /** Teilt gut sprechbaren Text in Sätze. App und Einsprechen benutzen dieselbe Regel, sonst passen die Schlüssel nicht. */
-export const saetze = t => (String(t).match(/[^.!?…]+[.!?…]*\s*/g) || [String(t)]).map(x => x.trim()).filter(x => /[\p{L}\d]/u.test(x));
+export function saetze(t) {
+  const s = String(t), l = []; let a = 0;
+  for (const m of s.matchAll(/[.!?…]+/g)) {
+    const e = m.index + m[0].length, nach = s.slice(e); if (nach && !/^[\s)\]]/.test(nach)) continue; const n = nach.trimStart(), vor = s.slice(a, m.index);
+    if (/^\p{Ll}/u.test(n)) continue; if (n && m[0] === '.' && (/(^|[\s(])(St|Dr|Nr|ca|bzw|Hl|hl|v|n|d|z|Mio|Abb)$/.test(vor) || (/(^|[\s(])\d+$/.test(vor) && ORDNUNG(vor, n)))) continue;
+    l.push(s.slice(a, e)); a = e;
+  }
+  l.push(s.slice(a)); return l.map(x => x.trim()).filter(x => /[\p{L}\d]/u.test(x));
+}
+// „am 3. Mai“ und „in der 1. Person“ sind kein Satzende, „Das sind 14. Also“ schon.
+const ORDNUNG = (vor, n) => /^(Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|Klasse|Person|Fall|Vergangenheit|Jahrhundert|Stock|Advent|Steigerungsstufe|Abschnitt|Strophe|Stelle)\b/.test(n) || (/(^|\s)(der|die|das|den|dem|des|am|im|zum|zur|vom|beim)\s+\d+$/i.test(vor) && /^\p{Lu}\p{L}{2,}/u.test(n) && !/^(Dann|Also|Das|Die|Der|Den|Dem|Ein|Eine|Es|Du|Wie|Was|Wer|Wo|Und|Aber|Jetzt|Zähl|Rechne|So|Nun|Von|Bei|Dazu|Danach|Zuerst|Schau|Wenn|Weil|Sie|Er|Wir|Ich|Man|Hier|Dort|Alle|Noch|Merke|Denk|Geh|Mit|Beide|Zusammen|Welche\p{L}*|Richtig|Nimm|Setze|Prüfe|Tippe|Male|Auf|Im|In|Am|An|Nach|Vor|Bis|Darum|Deshalb|Da|Stelle|Zwischen|Kleiner|Größer|Minus|Plus|Mal|Geteilt)\b/u.test(n));
 /** Schlüssel eines Satzes: 48 Bit als Zahl. Groß und klein zählt, Leerraum nicht. */
 export function schluessel(satz, lang = 'de') {
   const s = lang + '|' + satz.replace(/\s+/g, ' ').trim(); let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }

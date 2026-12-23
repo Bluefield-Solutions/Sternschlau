@@ -1,3 +1,4 @@
+import { stimmeAufraeumen, stimmeVorladen } from '../core/tonstimme.js';
 import { render } from 'preact'; import { useCallback, useEffect, useState } from 'preact/hooks';
 import { Component } from 'preact';
 import { Figurwahl, Start } from './start.jsx'; import { Weg } from './weg.jsx'; import { Training } from './training.jsx';
@@ -23,7 +24,7 @@ function App({ anfang }) {
 }
 export function los(vorab) {
   const q = new URLSearchParams(location.search); if (q.get('datum')) setzeDatum(q.get('datum')); ladeLokal(vorab?.stand); setzeTon(stand().eltern.toene, stand().eltern.tonlaut); const el = document.getElementById('app'); el.textContent = ''; render(<App anfang={vorab?.ort} />, el);
-  ladeBilder().then(ladeGrafiken).catch(() => {}); verbindeFern(); verbindeStimme(); starteOffline(() => ortJetzt.s === 'start'); const frei = () => { starteAudio(); removeEventListener('pointerdown', frei); }; addEventListener('pointerdown', frei);
+  ladeBilder().then(ladeGrafiken).then(() => stimmeVorladen('ui')).then(stimmeAufraeumen).catch(() => {}); verbindeFern(); verbindeStimme(); starteOffline(() => ortJetzt.s === 'start'); const frei = () => { starteAudio(); removeEventListener('pointerdown', frei); }; addEventListener('pointerdown', frei);
   globalThis.claude?.hot?.snapshot?.(() => ({ stand: echterStand(), ort: ortJetzt }));
 }
 globalThis.SPTEST = { MALBILD, stand, aender, hoere, setzeDatum, loese(falsch) { const j = this.jetzt; if (!j) return false; const m = musterW(j.a, falsch); if (m === undefined) return false; j.setz(m); return j.a.t; } };

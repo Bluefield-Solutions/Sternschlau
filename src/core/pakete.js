@@ -1,4 +1,5 @@
 // Nachladen von Bildern, Inhalten und Spielen über klassische Skripte. Funktioniert im Netz, als Datei und in der Einzeldatei.
+import { stimmeVorladen } from './tonstimme.js';
 import { useEffect, useState } from 'preact/hooks';
 const SP = (globalThis.SP ??= {}); SP.bilder ??= {}; SP.inhalt ??= {}; SP.spiele ??= {}; SP.grafik ??= {}; SP.eingebettet ??= {};
 const laden = {};
@@ -25,8 +26,8 @@ const imgs = {};
 export const bildElement = name => (imgs[name] ??= new Promise((ok, nein) => { const los = n => { const u = bildUrl(name); if (!u) return n > 60 ? nein(new Error('Bild fehlt: ' + name)) : setTimeout(los, 150, n + 1); const i = new Image(); i.onload = () => ok(i); i.onerror = nein; i.src = u; }; los(0); }));
 
 // ---------- Inhalte ----------
-export async function ladeInhalt(kap) { const d = `k${kap.klasse ?? kap.k}-${kap.fach}`; if (!SP.inhalt[d]) await skript(`inhalt/${d}.js`); const x = SP.inhalt[d]?.find(y => y.id === kap.id); if (!x) throw new Error('Kapitel fehlt: ' + kap.id); return x; }
+export async function ladeInhalt(kap) { const d = `k${kap.klasse ?? kap.k}-${kap.fach}`; stimmeVorladen(kap.id); if (!SP.inhalt[d]) await skript(`inhalt/${d}.js`); const x = SP.inhalt[d]?.find(y => y.id === kap.id); if (!x) throw new Error('Kapitel fehlt: ' + kap.id); return x; }
 export function inhaltDa(kap) { return SP.inhalt[`k${kap.klasse ?? kap.k}-${kap.fach}`]?.find(y => y.id === kap.id); }
-export function useInhalt(kap) { const [x, s] = useState(() => (kap ? inhaltDa(kap) : null)); const [f, sf] = useState(null); useEffect(() => { if (!kap) return; let da = true; const e = inhaltDa(kap); s(e || null); sf(null); if (!e) ladeInhalt(kap).then(y => da && s(y), y => da && sf(y)); return () => { da = false; }; }, [kap?.id]); return [x, f]; }
+export function useInhalt(kap) { const [x, s] = useState(() => (kap ? inhaltDa(kap) : null)); const [f, sf] = useState(null); useEffect(() => { if (!kap) return; let da = true; stimmeVorladen(kap.id); const e = inhaltDa(kap); s(e || null); sf(null); if (!e) ladeInhalt(kap).then(y => da && s(y), y => da && sf(y)); return () => { da = false; }; }, [kap?.id]); return [x, f]; }
 export async function ladeGrafiken() { if (!SP.grafik.auge) await skript('grafiken.js'); neueBilder(); }
 export async function ladeSpiel(id) { if (!SP.spiele[id]) await skript(SP.spielDatei?.[id] || 'spiele.js'); return SP.spiele[id]; }
