@@ -25,7 +25,7 @@ export function laut(s, lang = 'de') {
   t = t.replace(/(?<![\d\p{L}])1\s+(?=(\p{Lu}\p{L}+))/gu, (m, w) => (/(e|ung|heit|keit|Stunde|Zahl|Null)$/.test(w) && !/^(Ende|Käse|Hase|Junge|Affe|Löwe|Name)$/.test(w) ? 'eine ' : 'ein ')); t = t.replace(/\d+/g, n => (n.length > 9 || (n.length > 1 && n[0] === '0') ? [...n].map(x => E[+x]).join(' ') : zahl(+n)));
   // Buchstaben und Großgeschriebenes
   t = t.replace(/(?<!\p{L})\p{Lu}{2,}(?!\p{L})/gu, w => (KURZ.test(w) ? buchst(w) : PAAR[w.toLowerCase()] || w[0] + w.slice(1).toLowerCase()));
-  t = t.replace(/(?<![\p{L}'’…-])(chs|[a-zß]{2})(?![\p{L}'’…])/gu, w => PAAR[w] || w).replace(/(?<![\p{L}'’])(\p{L})(?![\p{L}'’])/gu, (m, c) => (c === 'a' ? m : NAME[c.toLowerCase()] || m));
+  t = t.replace(/(?<![\p{L}'’…-])(chs|[a-zß]{2})(?![\p{L}'’…])/gu, w => PAAR[w] || w).replace(/(?<![\p{L}'’])(\p{L})(?![\p{L}'’]|-\p{L})/gu, (m, c) => (c === 'a' ? m : NAME[c.toLowerCase()] || m));
   return schluss(t);
 }
 function schluss(t) { t = t.replace(/\s+/g, ' ').replace(/\s+([,.!?:;])/g, '$1').replace(/\.([:,;])/g, '$1').replace(/([,:;])(\s*[,;])+/g, '$1').replace(/,\s*([.!?:…])/g, '$1').replace(/^[\s,;:.-]+/, '').replace(/[\s,;:-]+$/, '').trim(); t = t.replace(/^\p{Ll}/u, c => c.toUpperCase()); return /[.!?…]$/.test(t) ? t : t + '.'; }

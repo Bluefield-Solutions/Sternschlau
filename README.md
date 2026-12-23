@@ -96,6 +96,16 @@ Format: `spec/INHALT.md`. Danach immer prüfen: `node tools/pruefe.mjs k3-hsu`. 
 | `node tools/lehrplan.mjs` | Führt die Nachweise in `research/lehrplan/` mit dem Wortlaut des LehrplanPLUS zusammen (der Volltext liegt nicht im Repository). Ergebnis: `research/lehrplan-abgleich.md` und die Lehrplansätze im Elternbereich |
 | `node tools/sticker.mjs` | Vergibt je Kapitel ein eigenes Stickerbild. Nach jedem neuen Kapitel ausführen |
 
+## Vorlesestimme
+
+Die Sätze sind vorab mit einem Sprachmodell (Qwen3-TTS, Apache 2.0) eingesprochen und liegen als Tonpakete je Kapitel neben der App. Fehlt eine Aufnahme, liest die Stimme des Geräts.
+
+1. `tools/stimme/sammle.mjs` sammelt alle Sätze, die die App vorlesen kann. Zusammengesetzte Texte der Oberfläche stehen in `zusatz.mjs`, die Aussprache (Zahlen, Buchstaben, Zeichen) regelt `laut.mjs`.
+2. `tools/stimme/auftrag.json` auf dem Zweig `stimme` ändern und hochladen: GitHub spricht alle noch fehlenden Sätze ein (`.github/workflows/stimme.yml`), hört jede Aufnahme gegen und legt sie unter Releases in `stimme-lager` ab.
+3. Beim Bauen der App (`app.yml`) entstehen daraus die Tonpakete.
+
+Geänderte oder neue Texte liest bis zum nächsten Einsprechen das Gerät vor.
+
 ## Lizenzen
 
 Alle Quellen: `research/lizenzen.md`. Die Lizenztexte der enthaltenen Fremdbestandteile legt der Bau als `lizenzen.txt` neben die App. Karten: Natural Earth (gemeinfrei); Regierungsbezirke: © GeoBasis-DE / BKG (2021), Datenlizenz Deutschland – Namensnennung – Version 2.0 (www.govdata.de/dl-de/by-2-0), Grenzen vereinfacht. Diese Angabe muss bei jeder Weitergabe dabeibleiben.

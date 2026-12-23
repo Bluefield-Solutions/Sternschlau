@@ -93,6 +93,7 @@ jobs:
           WHISPER: modelle/hoeren
           TYP: ${{ needs.vorbereiten.outputs.typ }}
           STAPEL: ${{ needs.vorbereiten.outputs.stapel }}
+          NURSCHNELL: 1
           PYTHONUNBUFFERED: 1
           PYTHONWARNINGS: ignore
         run: python tools/stimme/sprich.py liste.json ${{ matrix.teil }} ${{ needs.vorbereiten.outputs.anzahl }} ton ${{ needs.vorbereiten.outputs.stunden }}

@@ -8,6 +8,7 @@ HIER = os.path.dirname(os.path.abspath(__file__)); liste, teil, teile, aus = sys
 os.makedirs(aus, exist_ok=True); torch.set_num_threads(os.cpu_count()); from qwen_tts import Qwen3TTSModel; from faster_whisper import WhisperModel
 alle = sorted(json.load(open(liste)), key=lambda x: (x['l'], len(x['t']), x['k']))[teil::teile]; offen = [x for x in alle if not os.path.exists(f"{aus}/{x['k']}.ogg")]
 V = json.load(open(HIER + '/vorlagen/vorlagen.json')); KANN = open('/proc/cpuinfo').read(); TYP = {'bf16': torch.bfloat16, 'f32': torch.float32}.get(os.environ.get('TYP'), torch.bfloat16 if 'amx_bf16' in KANN or 'avx512_bf16' in KANN else torch.float32); print('Rechenart', TYP, flush=True)
+if TYP is torch.float32 and os.environ.get('NURSCHNELL') == '1': print('Langsamer Rechner ohne bf16 (fünfmal so lange). Dieser Teil kommt im nächsten Lauf dran.'); json.dump({'teil': teil, 'fertig': False, 'gesprochen': 0, 'langsam': True}, open(f'{aus}/stand-{teil}.json', 'w')); sys.exit(0)
 m = Qwen3TTSModel.from_pretrained(os.environ.get('MODELL', 'Qwen/Qwen3-TTS-12Hz-0.6B-Base'), device_map='cpu', dtype=TYP, attn_implementation='sdpa'); st = m.model.speech_tokenizer
 p = m.create_voice_clone_prompt(ref_audio=os.environ.get('VORLAGE', HIER + '/vorlagen/lehrerin.flac'), ref_text=V['text'], x_vector_only_mode=False); R, KON = p[0].ref_code.shape[0], 12; dekodiere = st.decode; zeit = {'sprechen': 0., 'dekodieren': 0., 'hoeren': 0.}
 def kurz(l):  # Die Vorlage steht vor jedem Satz. Nur ihre letzten Bilder werden als Anlauf gebraucht, der Rest wäre vergeudete Rechenzeit.
