@@ -1,6 +1,6 @@
 # Übergabe: eigene Vorlesestimme
 
-Stand 23.12.2026, 16:20 Uhr (15:20 UTC). Diese Datei beschreibt, was läuft, was fertig ist und wie es weitergeht. Nach der Übernahme in `main` kann sie gelöscht werden.
+Stand 23.12.2026, 18:20 Uhr (17:20 UTC). Diese Datei beschreibt, was läuft, was fertig ist und wie es weitergeht. Nach der Übernahme in `main` kann sie gelöscht werden.
 
 ## Ziel
 
@@ -20,12 +20,16 @@ Alles läuft auf GitHub ohne weiteres Zutun, eine offene Claude-Sitzung ist daf�
 
 | Lauf (Actions, „Stimme“) | Inhalt | Stand |
 |---|---|---|
-| [51359647124](https://github.com/Bluefield-Solutions/Sternschlau/actions/runs/51359647124) | Klasse 1 und Bedientexte, 33.987 Sätze, 50 Teile | läuft, Ende geschätzt gegen 18 Uhr |
-| der nächste, ausgelöst durch den Push mit dieser Datei | Klasse 3 und geänderte Sätze aus Klasse 1, rund 67.700 Sätze, 50 Teile | wartet, bis der erste fertig ist, danach geschätzt fünf bis sechs Stunden |
+| [51359647124](https://github.com/Bluefield-Solutions/Sternschlau/actions/runs/51359647124) | Klasse 1 und Bedientexte, 33.987 Sätze, 50 Teile | läuft, um 18:11 Uhr 41 von 50 Teilen eingesprochen, Ende geschätzt gegen 22 Uhr |
+| der wartende, Auftrag `klasse1-3` | Klasse 3 und geänderte Sätze aus Klasse 1, rund 67.700 Sätze, 50 Teile | wartet, bis der erste fertig ist, danach geschätzt fünf bis sechs Stunden |
 
 Die Läufe warten aufeinander (`concurrency: stimme`). Der zweite sieht nach, was schon in der Ablage liegt, und spricht nur, was fehlt oder dessen Aussprache geändert wurde. **Während beide laufen oder warten, `tools/stimme/auftrag.json` nicht noch einmal hochladen:** GitHub hält nur einen wartenden Lauf und verwirft den älteren.
 
-Viele Jobs enden nach Sekunden mit „skipped“. Das ist gewollt: Rund die Hälfte der zugeteilten Rechner ist fünfmal langsamer und gibt sofort auf. Für jeden Teil gibt es fünf Versuche, der erste schnelle Rechner übernimmt ihn. Diese Aufteilung läuft in Lauf 51359647124 zum ersten Mal in voller Größe.
+Viele Jobs enden nach Sekunden mit „skipped“. Das ist gewollt: Ein Teil der zugeteilten Rechner ist fünfmal langsamer und gibt sofort auf. Für jeden Teil gibt es fünf Versuche, der erste schnelle Rechner übernimmt ihn.
+
+Im Lauf 51359647124 griff die Sperre gegen Doppelarbeit nicht: GitHub lässt gleichnamige Artefakte zu, deshalb wurden viele Teile mehrfach gesprochen. Das kostet dort nur Zeit. Seit dem Auftrag `klasse1-3` fragt jeder Rechner vorher ab, ob der Teil vergeben ist, und bei gleichzeitiger Meldung macht nur der erste weiter. Die Abfrage ist gegen die echten Daten des Laufs getestet, im Betrieb auf GitHub noch nicht.
+
+Damit ein Lauf neu ausgelöst wird, muss sich `auftrag.json` ändern, zum Beispiel der `name`.
 
 Ergebnis je Lauf unter Releases, `stimme-lager`: `<name>-<nr>.tar` (alle Aufnahmen), `-liste.json` (Sätze), `-bericht.jsonl` (Auffälligkeiten), `-stichprobe.tgz` (bis zu 240 Aufnahmen).
 

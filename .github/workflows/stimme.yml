@@ -64,6 +64,12 @@ jobs:
     if: needs.vorbereiten.outputs.anzahl != '0'
     runs-on: ubuntu-latest
     timeout-minutes: 355
+    permissions:
+      contents: read
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SCHLOSS: schloss-${{ github.run_attempt }}-${{ matrix.teil }}
     strategy:
       fail-fast: false
       matrix: # GitHub teilt schnelle und fünfmal langsamere Rechner zu. Jeder Teil hat mehrere Versuche: Der erste schnelle Rechner sichert ihn sich, alle anderen hören sofort auf.
@@ -73,17 +79,27 @@ jobs:
       - id: schnell
         run: |
           if grep -qE 'amx_bf16|avx512_bf16' /proc/cpuinfo; then echo "ja=1" >> "$GITHUB_OUTPUT"; date > schloss.txt; fi
-      - id: schloss
+      - id: frei # Ist der Teil schon vergeben? Artefakte dürfen mehrfach gleich heißen, deshalb ausdrücklich nachsehen.
         if: steps.schnell.outputs.ja == '1'
+        run: |
+          n=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$SCHLOSS&per_page=100" --jq .total_count) || n=0
+          if [ "$n" -gt 0 ]; then echo "Teil ist schon vergeben ($n)."; else echo "ja=1" >> "$GITHUB_OUTPUT"; fi
+      - id: schloss
+        if: steps.frei.outputs.ja == '1'
         continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
-          name: schloss-${{ matrix.teil }}
+          name: ${{ env.SCHLOSS }}
           path: schloss.txt
           retention-days: 1
-      - id: los
+      - id: los # Haben sich zwei gleichzeitig gemeldet, macht nur der mit der kleinsten Nummer weiter.
         if: steps.schloss.outcome == 'success'
-        run: echo "ja=1" >> "$GITHUB_OUTPUT"
+        env:
+          MEINS: ${{ steps.schloss.outputs.artifact-id }}
+        run: |
+          sleep ${WARTE:-20}
+          erster=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$SCHLOSS&per_page=100" --jq '[.artifacts[].id] | min // empty') || erster=$MEINS
+          if [ "${erster:-$MEINS}" = "$MEINS" ]; then echo "ja=1" >> "$GITHUB_OUTPUT"; else echo "Ein anderer Rechner war schneller."; fi
       - if: steps.los.outputs.ja == '1'
         uses: actions/checkout@v4
       - if: steps.los.outputs.ja == '1'
