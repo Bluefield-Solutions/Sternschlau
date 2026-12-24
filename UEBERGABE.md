@@ -1,6 +1,6 @@
 # Übergabe: eigene Vorlesestimme
 
-Stand 24.12.2026, vormittags. Diese Datei beschreibt, was läuft, was fertig ist und wie es weitergeht. Nach der Übernahme in `main` kann sie gelöscht werden.
+Stand 24.12.2026, 11 Uhr. Diese Datei beschreibt, was läuft, was fertig ist und wie es weitergeht. Nach der Übernahme in `main` kann sie gelöscht werden.
 
 ## Ziel
 
@@ -20,9 +20,9 @@ Die App liest bisher mit der Stimme des Geräts vor, und die klingt schlecht. Si
 |---|---|---|
 | `klasse1` (51359647124) | Klasse 1 und Bedientexte | fertig |
 | `klasse1-2-3` (51398950971) | Klasse 2, Klasse 3, geänderte Sätze | fertig bis auf Teil 8 von 50: Der GitHub-Rechner verlor nach zwei Stunden die Verbindung |
-| `klasse1-2-3-rest` | 2.953 Sätze: Teil 8 (2.110), zu Unrecht aussortierte Ziffernfolgen (97, einzelne davon überschneiden sich), bessere Aussprache (802) | vorbereitet, läuft mit dem nächsten Push auf `stimme` |
+| `klasse1-2-3-rest` (51555239417) | 2.953 fehlende oder in der Aussprache verbesserte Sätze | fertig |
 
-137.132 von 139.339 Sätzen haben eine Aufnahme. Gemessen am 24.12.: zusammen 98 Stunden Ton, keine kaputte oder abgeschnittene Aufnahme. 120 zufällige Aufnahmen mit dem großen Erkenner gegengehört: 0,5 % Zeichenabweichung. Tonpakete 833 MB, ganze App 859 MB.
+139.324 von 139.339 Sätzen haben eine Aufnahme, die übrigen 15 liest das Gerät. Gemessen am 24.12.: zusammen 100 Stunden Ton, keine kaputte oder abgeschnittene Aufnahme. 120 zufällige Aufnahmen mit dem großen Erkenner gegengehört: 0,5 % Zeichenabweichung. Tonpakete 847 MB, ganze App 873 MB (Grenze von GitHub Pages: 1 GB).
 
 Behoben mit dem Restauftrag: „8Z 9E“ wurde als „achtZ neunE“ gesprochen (jetzt „acht Zehner neun Einer“), „22.9.“ als „zweiundzwanzig.neun“, „Ludwig II.“ als „Ii“. Der Prüfer in `sprich.py` verwarf richtig gesprochene Ziffernfolgen, weil der Erkenner sie zusammenschreibt.
 
