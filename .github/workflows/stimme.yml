@@ -1,5 +1,6 @@
 # Spricht die Vorlesesätze mit der eigenen Stimme ein. Startet, wenn tools/stimme/auftrag.json auf dem Zweig „stimme“ geändert wird.
 # Ergebnis in der Ablage „stimme-lager“ (Releases): <name>.tar mit allen Aufnahmen, dazu Liste, Prüfbericht und eine kleine Stichprobe. Ein Probelauf legt nur die Stichprobe ab.
+# Danach werden alle Aufnahmen für die App kompakt gerechnet und unter „stimme-app“ abgelegt (teil-<n>.tar). Von dort holt sie app.yml.
 name: Stimme
 on:
   push:
@@ -167,3 +168,37 @@ jobs:
           (cd ton && find . -name '*.ogg' -printf '%f\n' | sort > ../alle.txt; shuf -n 240 --random-source=<(yes) ../alle.txt | tar -czf "../$NAME-stichprobe.tgz" -T -; [ "$PROBE" = 1 ] || tar -cf "../$NAME.tar" -T ../alle.txt); wc -l alle.txt; ls -la "$NAME"*
           gh release view stimme-lager > /dev/null 2>&1 || gh release create stimme-lager --latest=false --target "$GITHUB_SHA" -t 'Eingesprochene Stimme' -n 'Aufnahmen der Vorlesestimme. Die App holt sie beim Bauen, von Hand ist nichts zu tun.'
           gh release upload stimme-lager "$NAME"*
+  verkleinern:
+    needs: [vorbereiten, ablegen]
+    if: ${{ !cancelled() && needs.vorbereiten.result == 'success' && needs.vorbereiten.outputs.probe != '1' && needs.ablegen.result != 'failure' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    strategy:
+      matrix:
+        teil: [0, 1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Aufnahmen holen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sudo apt-get install -y -q ffmpeg > /dev/null
+          mkdir -p tmp/ton; gh release download stimme-lager -p '*.tar' -D tmp/lager
+          for f in $(ls tmp/lager/*.tar | sed -E 's/(.*-)([0-9]+)\.tar$/\2 &/' | sort -n | cut -d' ' -f2); do tar -xf "$f" -C tmp/ton; done
+      - name: Kompakt rechnen
+        run: |
+          node tools/stimme/sammle.mjs $(node -p "const a = JSON.parse(fs.readFileSync('tools/stimme/auftrag.json')); a.klassen + ' ' + a.runden") tmp/liste.json
+          node tools/stimme/kompakt.mjs tmp/liste.json tmp/ton tmp/klein ${{ matrix.teil }} 5
+          (cd tmp/klein && find . -name '*.ogg' -printf '%f\n' | sort | tar -cf ../teil-${{ matrix.teil }}.tar -T -); ls -la tmp/*.tar
+      - name: In die Ablage der App legen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view stimme-app > /dev/null 2>&1 || gh release create stimme-app --latest=false --target "$GITHUB_SHA" -t 'Stimme für die App' -n 'Kompakte Fassung der Vorlesestimme. Die App holt sie beim Bauen, von Hand ist nichts zu tun.' || sleep 5
+          gh release upload stimme-app tmp/teil-${{ matrix.teil }}.tar --clobber

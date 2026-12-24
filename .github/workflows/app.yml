@@ -29,10 +29,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view stimme-lager > /dev/null 2>&1; then
-            mkdir -p tmp/ton; gh release download stimme-lager -p '*.tar' -D tmp/lager
-            for f in $(ls tmp/lager/*.tar | sed -E 's/(.*-)([0-9]+)\.tar$/\2 &/' | sort -n | cut -d' ' -f2); do tar -xf "$f" -C tmp/ton; done
-            node tools/stimme/sammle.mjs "$(node -p "JSON.parse(fs.readFileSync('tools/stimme/auftrag.json')).klassen")" 16 tmp/liste.json; node tools/stimme/packe.mjs tmp/liste.json tmp/ton
+          if gh release view stimme-app > /dev/null 2>&1; then
+            mkdir -p tmp/ton; gh release download stimme-app -p 'teil-*.tar' -D tmp/lager; for f in tmp/lager/*.tar; do tar -xf "$f" -C tmp/ton; done
+            node tools/stimme/sammle.mjs $(node -p "const a = JSON.parse(fs.readFileSync('tools/stimme/auftrag.json')); a.klassen + ' ' + a.runden") tmp/liste.json; node tools/stimme/packe.mjs tmp/liste.json tmp/ton
           else echo 'Noch keine Aufnahmen: Es liest die Stimme des Geräts.'; fi
       - name: App bauen
         run: npm run app

@@ -22,7 +22,7 @@ export function zufall(seed = (Math.random() * 2 ** 31) | 0) {
   return r;
 }
 /** Würfelaufgaben ziehen aus einer festen Zahl von Fassungen, damit es zu jeder eine eingesprochene Aufnahme gibt (tools/stimme). Alte Startwerte aus gespeicherten Proben gelten weiter. */
-export const FASSUNGEN = 16;
+export const FASSUNGEN = 12;
 export const saatFuer = i => 1000 + (Math.abs(i | 0) % FASSUNGEN) * 77;
 /** Eine andere Fassung derselben Aufgabe, z. B. für die Wiederholung nach einem Fehler */
 export const andereSaat = s => { const i = (s - 1000) / 77; return saatFuer(Number.isInteger(i) && i >= 0 && i < FASSUNGEN ? i + 5 : s); };

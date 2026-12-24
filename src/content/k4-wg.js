@@ -69,7 +69,7 @@ export default mit([
       { s: 3, t: 'wahl', f: 'Eine Vase hat einen winzigen Fuß und einen riesigen Bauch. Sie kippt ständig um. Was stimmt nicht?', a: ['die Proportion', 'die Farbe', 'die Glasur'], tipp: 'Es geht um das Größenverhältnis.', e: 'Der Fuß ist im Verhältnis zum Bauch zu klein. Gute **Proportionen** sehen schön aus und stehen fest.' },
       { s: 3, t: 'wahl', f: 'Du findest drei Anleitungen für einen Draht-Fisch. Welche hilft dir am meisten?', a: ['die mit Bildern zu jedem Schritt und einer Materialliste', 'die mit dem allerschönsten Foto vom fertigen Fisch', 'die längste ohne ein einziges Bild'], tipp: 'Was brauchst du beim Arbeiten?', e: 'Eine gute Arbeitsanleitung zeigt **Material**, **Werkzeug** und **jeden Schritt**.' },
       { s: 1, gen: gBegriff(METALLTON, 'Welches Fachwort passt? „%“', { tipp: 'Geht es um Ton oder um Metall?' }) },
-      { s: 2, gen: gNachbar(TONWEG, 'Vom Tonklumpen zur glänzenden Schale:', { tipp: 'Zwischen den beiden Bränden passiert etwas Wichtiges.' }) },
+      { s: 2, gen: gNachbar(TONWEG, 'Vom Tonklumpen zur glänzenden Schale:', { tipp: 'Denk an den ganzen Weg: vorbereiten, formen, trocknen, brennen.' }) },
       { s: 3, gen: gFrage(TONIDEE) },
       { s: 3, gen: gStimmt(TONSATZ, { tipp: 'Prüfe Werkzeug, Material und Reihenfolge.' }) },
     ],

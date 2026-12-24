@@ -1,16 +1,15 @@
 # Übergabe: eigene Vorlesestimme
 
-Stand 24.12.2026, 11 Uhr. Diese Datei beschreibt, was läuft, was fertig ist und wie es weitergeht. Nach der Übernahme in `main` kann sie gelöscht werden.
+Stand 24.12.2026, 13 Uhr. Diese Datei beschreibt, was läuft, was fertig ist und wie es weitergeht.
 
 ## Ziel
 
-Die App liest bisher mit der Stimme des Geräts vor, und die klingt schlecht. Sie bekommt eine eigene, vorab eingesprochene Stimme: Stimme A, „Lehrerin“ (Vorlage `tools/stimme/vorlagen/lehrerin.flac`). Eingesprochen wird auf den Rechnern von GitHub.
+Die Stimme des Geräts klingt schlecht. Die App hat deshalb eine eigene, vorab eingesprochene Stimme: Stimme A, „Lehrerin“ (Vorlage `tools/stimme/vorlagen/lehrerin.flac`). Eingesprochen wird auf den Rechnern von GitHub. Klasse 1 bis 3 sind seit 24.12.2026 online, Klasse 4 ist in Arbeit.
 
 ## Vorgaben des Auftraggebers
 
-- Nur ein gesammelter Push nach `main`, und zwar erst, wenn Klasse 1 und Klasse 3 komplett fertig und geprüft sind. Vorher bleibt die alte Fassung online.
+- Nur ein gesammelter Push nach `main`, wenn Klasse 4 komplett fertig und geprüft ist.
 - Sparsam mit GitHub umgehen. Pushes auf `stimme` nur, wenn ein neuer Einsprech-Lauf nötig ist.
-- Reihenfolge: Klasse 1 und Bedientexte, dann Klasse 3, dann Klasse 2, zuletzt Klasse 4. Bis dahin liest dort das Gerät.
 - Übernahme in `main` nur nach ausdrücklicher Freigabe. Jeder Push auf `main` stellt die App neu bereit.
 - Das Repository ist öffentlich: keine Namen von Kindern, keine Zugangsdaten.
 
@@ -21,8 +20,9 @@ Die App liest bisher mit der Stimme des Geräts vor, und die klingt schlecht. Si
 | `klasse1` (51359647124) | Klasse 1 und Bedientexte | fertig |
 | `klasse1-2-3` (51398950971) | Klasse 2, Klasse 3, geänderte Sätze | fertig bis auf Teil 8 von 50: Der GitHub-Rechner verlor nach zwei Stunden die Verbindung |
 | `klasse1-2-3-rest` (51555239417) | 2.953 fehlende oder in der Aussprache verbesserte Sätze | fertig |
+| `klasse4` | Klasse 4 und Sätze mit verbesserter Aussprache, zusammen 58.413 | läuft |
 
-139.324 von 139.339 Sätzen haben eine Aufnahme, die übrigen 15 liest das Gerät. Gemessen am 24.12.: zusammen 100 Stunden Ton, keine kaputte oder abgeschnittene Aufnahme. 120 zufällige Aufnahmen mit dem großen Erkenner gegengehört: 0,5 % Zeichenabweichung. Tonpakete 847 MB, ganze App 873 MB (Grenze von GitHub Pages: 1 GB).
+Stand Klasse 1 bis 3: 139.324 von 139.339 Sätzen haben eine Aufnahme, die übrigen 15 liest das Gerät. Gemessen am 24.12.: zusammen 100 Stunden Ton, keine kaputte oder abgeschnittene Aufnahme. 120 zufällige Aufnahmen mit dem großen Erkenner gegengehört: 0,5 % Zeichenabweichung. Tonpakete 847 MB, ganze App 873 MB (Grenze von GitHub Pages: 1 GB).
 
 Behoben mit dem Restauftrag: „8Z 9E“ wurde als „achtZ neunE“ gesprochen (jetzt „acht Zehner neun Einer“), „22.9.“ als „zweiundzwanzig.neun“, „Ludwig II.“ als „Ii“. Der Prüfer in `sprich.py` verwarf richtig gesprochene Ziffernfolgen, weil der Erkenner sie zusammenschreibt.
 
@@ -35,6 +35,14 @@ Jeder Teil wird nur einmal gesprochen (Sperre über ein Artefakt, im Lauf 513989
 Damit ein Lauf neu ausgelöst wird, muss sich `auftrag.json` ändern, zum Beispiel der `name`.
 
 Ergebnis je Lauf unter Releases, `stimme-lager`: `<name>-<nr>.tar` (alle Aufnahmen), `-liste.json` (Sätze), `-bericht.jsonl` (Auffälligkeiten), `-stichprobe.tgz` (bis zu 240 Aufnahmen).
+
+## Größe der App
+
+GitHub Pages erlaubt 1 GB. Damit alle vier Klassen passen:
+
+- Zahlenaufgaben haben 12 statt 16 eingesprochene Fassungen (`FASSUNGEN` in `src/core/zufall.js`, `runden` in `auftrag.json`).
+- Neue Aufnahmen liegen mit 32 kbit/s in `stimme-lager`. Für die App rechnet der Job `verkleinern` alles außer Klasse 1 und Bedientexten auf 13,5 kbit/s (`tools/stimme/kompakt.mjs`) und legt es in `stimme-app` ab. Von dort baut `app.yml` die App.
+- Gemessen an 24 Aufnahmen (DNSMOS, Gesamtnote): 20 kbit/s 3,14, 13,5 kbit/s 3,07. Nicht nach Gehör beurteilt.
 
 ## Fertig
 
@@ -53,7 +61,7 @@ Geprüft:
 - 120 Probeaufnahmen mit einem zweiten Spracherkenner: 2,2 % Zeichenabweichung, überwiegend Schreibweisen. Ein klarer Fehler: „-lich“ ohne Anfang; heißt inzwischen „Endung lich“.
 
 Nicht geprüft:
-- Der neue Schritt in `app.yml` und die Bereitstellung von 859 MB über GitHub Pages. „Alles laden“ mit der vollen Menge.
+- Der Job `verkleinern` und die Bereitstellung aus `stimme-app`. „Alles laden“ mit der vollen Menge.
 - Echtes iPad und iPhone, Verhalten des Stummschalters.
 - Klang nach Gehör. Beurteilt wurde nur mit Messwerten.
 
@@ -65,24 +73,23 @@ Nicht geprüft:
 
    ```bash
    npm ci
-   mkdir -p tmp/lager tmp/ton && gh release download stimme-lager -p '*.tar' -D tmp/lager
-   for f in $(ls tmp/lager/*.tar | sed -E 's/(.*-)([0-9]+)\.tar$/\2 &/' | sort -n | cut -d' ' -f2); do tar -xf "$f" -C tmp/ton; done
-   node tools/stimme/sammle.mjs 1,2,3 16 tmp/liste.json && node tools/stimme/packe.mjs tmp/liste.json tmp/ton
+   mkdir -p tmp/lager tmp/ton && gh release download stimme-app -p 'teil-*.tar' -D tmp/lager
+   for f in tmp/lager/teil-*.tar; do tar -xf "$f" -C tmp/ton; done
+   node tools/stimme/sammle.mjs 1,2,3,4 12 tmp/liste.json && node tools/stimme/packe.mjs tmp/liste.json tmp/ton
    npm run app
    ```
 
    `packe.mjs` meldet am Ende „ohne Aufnahme“. Die Zahl soll nahe null liegen.
 4. Prüfen (Abschnitt unten), eine Stichprobe selbst anhören.
-5. Freigabe des Auftraggebers einholen, dann [Pull Request 1](https://github.com/Bluefield-Solutions/Sternschlau/pull/1) übernehmen. Danach die Online-Fassung prüfen: https://bluefield-solutions.github.io/Sternschlau/
-6. Klasse 4 erst korrekturlesen (Karten, Übungen, restliche Proben), dann einsprechen (`"klassen": "1,2,3,4"`).
+5. In `main` übernehmen (für Klasse 4 am 24.12.2026 freigegeben). Danach die Online-Fassung prüfen: https://bluefield-solutions.github.io/Sternschlau/
 
 ## Qualitätsprüfung vom 23.12.2026
 
-- **Inhalte:** Alle Karten, Übungen und Proben der Klassen 1 bis 3 einmal vollständig gelesen (Baukastenaufgaben mit je einem Beispiel), dazu eine Stichprobe aus Klasse 4. Rund 120 Stellen berichtigt. Klasse 4 ist sonst noch nicht gelesen.
+- **Inhalte:** Alle Karten, Übungen und Proben der Klassen 1 bis 3 einmal vollständig gelesen (Baukastenaufgaben mit je einem Beispiel), dazu eine Stichprobe aus Klasse 4. Rund 120 Stellen berichtigt. Klasse 4 am 24.12. ebenso vollständig gelesen und berichtigt, vor allem Tipps, die die Lösung verraten.
 - **Bewertung:** Schreibweisen von Zahlen, Uhrzeiten, Einheiten und „Rest“ werden erkannt, falsche Groß- und Kleinschreibung gibt den halben Punkt mit Hinweis, eine falsche Ziffer beim schriftlichen Rechnen kostet nicht alles.
 - **Proben:** 1.180 leer abgegebene Proben ergeben 0 Punkte, keine doppelten Aufgaben, Raten bringt im Mittel 16 bis 24 %.
 - **Elternbereich:** Der Wochenbericht nennt Übungsproben und empfiehlt nach einer schwachen Probe, die Fehler gemeinsam anzusehen.
-- **Bedienung:** Baumhaus (Möbel lagen durch einen doppelten Klassennamen falsch) und Bildschirmtastatur (zu schmale Leertaste) repariert. Beides ist in der Fassung auf `main` noch fehlerhaft.
+- **Bedienung:** Baumhaus (Möbel lagen durch einen doppelten Klassennamen falsch) und Bildschirmtastatur (zu schmale Leertaste) repariert.
 
 ## Prüfwerkzeuge
 
@@ -110,6 +117,5 @@ Aus dem Projektordner starten, vorher `node tools/server.mjs 4182 dist/app` im H
 
 ## Offene Punkte
 
-- **Größe:** Klasse 1 und 3 ergeben gerechnet rund 0,6 GB. Mit Klasse 2 sind es rund 0,8 GB. Alle vier Klassen lägen bei 1,1 bis 1,2 GB und damit über der Grenze von GitHub Pages (1 GB). Vor Klasse 4 die Tonrate senken (etwa 16 kbit/s) oder weniger Satzfassungen einsprechen.
 - **Buchstaben:** Die Stimme sagt den Namen („Emm“), nicht den Laut („mmm“). Ob das beim Lesenlernen stört, muss ein Test mit Kindern zeigen.
 - **Texte ändern:** Jede Änderung an einem Satz macht seine Aufnahme ungültig, dann liest das Gerät. Aufgaben nur hinten anhängen, nie umsortieren, weil Spielstände sich Aufgabennummern merken.

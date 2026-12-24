@@ -65,7 +65,7 @@ def runde(l, nr):
         for s, w in zip(g, W):
             x = putze(np.asarray(w, np.float32), sr); f, h = pruefe(x, sr, s); ton += len(x) / sr
             if s['k'] not in beste or f < beste[s['k']]:
-                beste[s['k']] = f; subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(sr), '-ac', '1', '-i', '-', '-ar', '48000', '-c:a', 'libopus', '-b:a', '20k', '-vbr', 'on', '-application', 'voip', '-frame_duration', '60', f"{aus}/{s['k']}.ogg"], input=x.astype(np.float32).tobytes(), check=True)
+                beste[s['k']] = f; subprocess.run(['ffmpeg', '-y', '-v', 'error', '-f', 'f32le', '-ar', str(sr), '-ac', '1', '-i', '-', '-ar', '48000', '-c:a', 'libopus', '-b:a', '32k', '-vbr', 'on', '-application', 'voip', '-frame_duration', '60', f"{aus}/{s['k']}.ogg"], input=x.astype(np.float32).tobytes(), check=True)
             if f > grenze(s): schlecht.append(s); bericht.write(json.dumps({'k': s['k'], 'nr': nr, 'f': round(f, 2), 't': s['t'], 'h': h}, ensure_ascii=False) + '\n')
         bericht.flush()
         if (a // N) % 10 == 0: t = time.time() - t0; print(f"Durchgang {nr}: {a + len(g)}/{len(l)} · Ton {ton:.0f}s · Zeit {t:.0f}s · Faktor {t / max(1, ton):.2f} · {({k: round(v) for k, v in zeit.items()})} · auffällig {len(schlecht)}", flush=True)
