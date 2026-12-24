@@ -23,7 +23,7 @@ function Klatschen({ a, w, setz, zu, erg }) {
     {!a.silben && !a.verdeckt && <div class={'takt-b' + (hoert ? ' laeuft' : '')} aria-hidden="true">{noten.map((x, i) => { const d = 4 / +x.replace(/\D/g, '') * (x.endsWith('.') ? 1.5 : 1); if (x[0] !== 'r') si++; const s = si; return <i key={i} class={(x[0] === 'r' ? 'pause ' : '') + (akt === i ? 'akt ' : '') + (erg && x[0] !== 'r' ? (erg.teile[s] ? 'gut' : 'nein') : '')} style={{ flexGrow: d }} />; })}</div>}
     <button type="button" class={'klatsch-t' + (puls % 2 ? ' p1' : puls ? ' p2' : '')} disabled={zu} onPointerDown={schlag} onKeyDown={e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) schlag(e); }} aria-label="Klatschen"><Bild n={a.silben ? 'clapping-hands' : 'drum'} g={118} /></button>
     <div class="klatsch-p" aria-live="polite">{z.length ? reihe(z.length).map(i => <i key={i} />) : <span>{a.silben ? 'Tippe für jede Silbe einmal.' : 'Tippe den Rhythmus auf die Trommel.'}</span>}</div>
-    {erg && !erg.ok && !a.silben && <p class="soll-zeile">{z.length !== start.length ? <>Du hast <b>{z.length}</b>-mal geschlagen, es sind <b>{start.length}</b> Töne.</> : 'Die Zahl der Töne stimmt. Achte auf lange und kurze Abstände.'}</p>}</div>;
+    {erg && !erg.ok && !a.silben && <p class="soll-zeile">{z.length !== start.length ? <>Du hast <b>{z.length}</b>-mal geklatscht, es sind <b>{start.length}</b> Töne.</> : 'Die Zahl der Töne stimmt. Achte auf lange und kurze Abstände.'}</p>}</div>;
 }
 // ---------- Nachspielen ----------
 const STAB = { c: '#e5383b', d: '#f77f1e', e: '#ffc61a', f: '#8cc63f', g: '#20a08a', a: '#5b6fd6', h: '#c2499b' };

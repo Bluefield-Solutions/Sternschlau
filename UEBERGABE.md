@@ -1,14 +1,14 @@
 # Übergabe: eigene Vorlesestimme
 
-Stand 24.12.2026, 13 Uhr. Diese Datei beschreibt, was läuft, was fertig ist und wie es weitergeht.
+Stand 24.12.2026, 21 Uhr. Diese Datei beschreibt, was läuft, was fertig ist und wie es weitergeht.
 
 ## Ziel
 
-Die Stimme des Geräts klingt schlecht. Die App hat deshalb eine eigene, vorab eingesprochene Stimme: Stimme A, „Lehrerin“ (Vorlage `tools/stimme/vorlagen/lehrerin.flac`). Eingesprochen wird auf den Rechnern von GitHub. Klasse 1 bis 3 sind seit 24.12.2026 online, Klasse 4 ist in Arbeit.
+Die Stimme des Geräts klingt schlecht. Die App hat deshalb eine eigene, vorab eingesprochene Stimme: Stimme A, „Lehrerin“ (Vorlage `tools/stimme/vorlagen/lehrerin.flac`). Eingesprochen wird auf den Rechnern von GitHub. Klasse 1 bis 4 sind eingesprochen.
 
 ## Vorgaben des Auftraggebers
 
-- Nur ein gesammelter Push nach `main`, wenn Klasse 4 komplett fertig und geprüft ist.
+- Pushes nach `main` bündeln: erst fertigstellen und prüfen, dann einmal hochladen.
 - Sparsam mit GitHub umgehen. Pushes auf `stimme` nur, wenn ein neuer Einsprech-Lauf nötig ist.
 - Übernahme in `main` nur nach ausdrücklicher Freigabe. Jeder Push auf `main` stellt die App neu bereit.
 - Das Repository ist öffentlich: keine Namen von Kindern, keine Zugangsdaten.
@@ -20,9 +20,9 @@ Die Stimme des Geräts klingt schlecht. Die App hat deshalb eine eigene, vorab e
 | `klasse1` (51359647124) | Klasse 1 und Bedientexte | fertig |
 | `klasse1-2-3` (51398950971) | Klasse 2, Klasse 3, geänderte Sätze | fertig bis auf Teil 8 von 50: Der GitHub-Rechner verlor nach zwei Stunden die Verbindung |
 | `klasse1-2-3-rest` (51555239417) | 2.953 fehlende oder in der Aussprache verbesserte Sätze | fertig |
-| `klasse4` | Klasse 4 und Sätze mit verbesserter Aussprache, zusammen 58.413 | läuft |
+| `klasse4` (51588010849) | Klasse 4 und Sätze mit verbesserter Aussprache, zusammen 58.413 | fertig, alle 28 Teile |
 
-Stand Klasse 1 bis 3: 139.324 von 139.339 Sätzen haben eine Aufnahme, die übrigen 15 liest das Gerät. Gemessen am 24.12.: zusammen 100 Stunden Ton, keine kaputte oder abgeschnittene Aufnahme. 120 zufällige Aufnahmen mit dem großen Erkenner gegengehört: 0,5 % Zeichenabweichung. Tonpakete 847 MB, ganze App 873 MB (Grenze von GitHub Pages: 1 GB).
+Stand Klasse 1 bis 4: 186.816 von 186.853 Sätzen haben eine Aufnahme, die übrigen 37 liest das Gerät. Zusammen 138 Stunden Ton, keine Datei kaputt, keine auffällig kurz. Tonpakete 899 MB, ganze App 926 MB (Grenze von GitHub Pages: 1 GB, das sind 1.074 MB).
 
 Behoben mit dem Restauftrag: „8Z 9E“ wurde als „achtZ neunE“ gesprochen (jetzt „acht Zehner neun Einer“), „22.9.“ als „zweiundzwanzig.neun“, „Ludwig II.“ als „Ii“. Der Prüfer in `sprich.py` verwarf richtig gesprochene Ziffernfolgen, weil der Erkenner sie zusammenschreibt.
 
@@ -56,18 +56,20 @@ GitHub Pages erlaubt 1 GB. Damit alle vier Klassen passen:
 Geprüft:
 - `npm run pruefe` ohne Fehler.
 - Durchläufe im Browser (Klasse 1 und 3, je fünf Tage) ohne Fehler, mit Platzhalterton.
-- Stichprobe der Kapitel sowie Baumhaus, Spiele, Training und Proben: kein Satz ohne Aufnahme, mit Platzhalterton.
-- App mit den echten Aufnahmen: Kapitel der Klassen 1, 2 und 3 stichprobenweise durchlaufen, drei Proben, ohne Netz, Safari-Technik (WebKitGTK). Kein Fehler, Lücken nur aus dem fehlenden Teil 8.
+- App mit den echten Aufnahmen (24.12., endgültiger Stand): 64 Kapitel aus allen vier Klassen im Browser durchgespielt, davor alle 82 Kapitel der Klasse 4. Lücken nur bei den bekannten 37 Sätzen.
+- Alle Rückmeldungen aller Aufgaben (Tipp, Lösung, Erklärung, Fehlerhinweis; 185.407 Sätze) gegen die Aufnahmen abgeglichen. Dabei behoben: Einige Rückmeldungen und die Schritte der „Probier es aus“-Karten las das Gerät, weil die App sie anders zusammensetzte als eingesprochen.
+- Proben, Betrieb ohne Netz, Safari-Technik (WebKitGTK) und der Wechsel von der vorigen Fassung: kein Fehler, Spielstände bleiben erhalten.
+- 78 neue Aufnahmen mit dem großen Erkenner gegengehört: 26 zufällige 0,3 % Abweichung, 26 englische 3,8 %. 26 vom kleinen Erkenner gemeldete 18 %, überwiegend andere Schreibweisen (Ziffern, einzelne Buchstaben); im Einzelfall sind undeutliche Wörter dabei.
 - 120 Probeaufnahmen mit einem zweiten Spracherkenner: 2,2 % Zeichenabweichung, überwiegend Schreibweisen. Ein klarer Fehler: „-lich“ ohne Anfang; heißt inzwischen „Endung lich“.
 
 Nicht geprüft:
-- Der Job `verkleinern` und die Bereitstellung aus `stimme-app`. „Alles laden“ mit der vollen Menge.
+- „Alles laden“ mit der vollen Menge auf einem echten Gerät.
 - Echtes iPad und iPhone, Verhalten des Stummschalters.
 - Klang nach Gehör. Beurteilt wurde nur mit Messwerten.
 
 ## So geht es weiter
 
-1. Die Läufe abwarten. Danach im Protokoll von „vorbereiten“ und in `-bericht.jsonl` nachsehen, wie viele Sätze offen oder auffällig sind.
+1. Für neue oder geänderte Sätze einen Auftrag abgeben (`auftrag.json` mit neuem `name` auf `stimme`). Danach in `-bericht.jsonl` nachsehen, wie viele Sätze auffällig sind.
 2. Fehlen ganze Teile: `auftrag.json` auf dem Zweig `stimme` unverändert lassen bis auf einen neuen `name` (zum Beispiel `rest1`) und einmal hochladen. Es wird nur gesprochen, was fehlt.
 3. Aufnahmen holen, packen, bauen (auf einem Rechner mit etwa 5 GB freiem Platz):
 
@@ -81,7 +83,7 @@ Nicht geprüft:
 
    `packe.mjs` meldet am Ende „ohne Aufnahme“. Die Zahl soll nahe null liegen.
 4. Prüfen (Abschnitt unten), eine Stichprobe selbst anhören.
-5. In `main` übernehmen (für Klasse 4 am 24.12.2026 freigegeben). Danach die Online-Fassung prüfen: https://bluefield-solutions.github.io/Sternschlau/
+5. In `main` übernehmen, sobald freigegeben. Danach die Online-Fassung prüfen: https://bluefield-solutions.github.io/Sternschlau/
 
 ## Qualitätsprüfung vom 23.12.2026
 
@@ -105,6 +107,8 @@ Aus dem Projektordner starten, vorher `node tools/server.mjs 4182 dist/app` im H
 | `node tools/test/bedienung.cjs`, `tastatur.cjs`, `arten.cjs`, `rollen.cjs` (jeweils Breite, Höhe) | Überlauf, Knopfgrößen, Tastatur, alle Aufgabenarten, nötiges Rollen |
 | `node tools/test/deckung.cjs <klasse> <teil> <teile> [sekunden]`, dann `bash tools/test/stumm.sh` | Kapitel durchlaufen, Sätze ohne Aufnahme melden |
 | `node tools/test/probe-deckung.cjs` | dasselbe für eine Probe |
+| `node tools/test/rueckmeldung.mjs tmp/ton` | alle Rückmeldungen gegen die Aufnahmen prüfen, ohne Browser |
+| `node tools/test/live.cjs` | Online-Fassung prüfen |
 | `node tools/test/fluss.cjs` | einmal durch alle Hauptwege |
 | `URLB=http://localhost:4182 node tools/test/woche.cjs kind1 2027-01-11 5 w-` | mehrere Tage spielen (`kind1`, `kind2`) |
 | `node tools/test/elternbild.cjs` | Elternbereich, „Alles laden“ |
