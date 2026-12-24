@@ -102,6 +102,7 @@ Aus dem Projektordner starten, vorher `node tools/server.mjs 4182 dist/app` im H
 | `URLB=http://localhost:4182 node tools/test/woche.cjs kind1 2027-01-11 5 w-` | mehrere Tage spielen (`kind1`, `kind2`) |
 | `node tools/test/elternbild.cjs` | Elternbereich, „Alles laden“ |
 | `node tools/test/offline.cjs` | Betrieb ohne Netz: geladenes Kapitel mit eigener Stimme, anderes mit Gerätestimme |
+| `node tools/test/wechsel.cjs <alte dist/app> <neue dist/app>` | Wechsel auf eine neue Fassung: Spielstand bleibt, neue Fassung kommt an |
 | `node tools/test/stimmtest.cjs chromium` | Abspielen, Ersatz, Unterbrechen (nur aussagekräftig, wenn die Testsätze im Skript eingesprochen sind) |
 | `node tools/test/wkstimme.mjs` | Safari-Technik (braucht WebKitGTK und dieselben Testsätze) |
 | `python tools/test/hoerprobe.py <ordner> <liste.json> [anzahl]` | Aufnahmen mit großem Erkenner gegenhören, Tonhöhe messen |
