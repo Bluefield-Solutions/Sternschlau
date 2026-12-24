@@ -21,6 +21,9 @@ export function laut(s, lang = 'de') {
     .replace(/(\d+)\s*\/\s*4-Takt/g, (_, a) => zahl(+a) + '-Viertel-Takt').replace(/(\d+)\s*\/\s*8-Takt/g, (_, a) => zahl(+a) + '-Achtel-Takt').replace(/\//g, ', ').replace(/\s[–—-]\s/g, ', ').replace(/[–—]/g, '-').replace(/\(/g, ', ').replace(/\)/g, ', ');
   t = t.replace(/\bcm\b/g, 'Zentimeter').replace(/\bmm\b/g, 'Millimeter').replace(/\bkm\b/g, 'Kilometer').replace(/\bkg\b/g, 'Kilogramm').replace(/\bml\b/g, 'Milliliter').replace(/\bct\b/g, 'Cent').replace(/\bbzw\./g, 'beziehungsweise').replace(/\busw\./g, 'und so weiter.').replace(/\bca\./g, 'circa').replace(/\bSt\.\s/g, 'Sankt ').replace(/\bhl\.\s/gi, 'heilige ').replace(/\bNr\./g, 'Nummer').replace(/\bDr\./g, 'Doktor');
   // Zahlen
+  t = t.replace(/(?<![\d\p{L}])(\d+) ?([EZHT])(?![\p{L}\d-])/gu, (_, n, c) => `${ein(+n)} ${{ E: 'Einer', Z: 'Zehner', H: 'Hunderter', T: 'Tausender' }[c]}`); // Stellenwerte: 8Z 9E
+  t = t.replace(/(\p{L}+ )?(?<![\d.])(\d{1,2})\.(\d{1,2})\./gu, (_, v = '', a, b) => { const e = /^(am|vom|zum|dem|den|bis) $/i.test(v) ? 'en' : 'er'; return `${v}${ordnung(+a)}${e} ${ordnung(+b)}${e}`; }); // 22.9.
+  t = t.replace(/(?<=\p{Lu}\p{Ll}+ )(II|III|IV)\.(?= )/gu, x => ({ II: 'der Zweite', III: 'der Dritte', IV: 'der Vierte' })[x.replace('.', '')]).replace(/(?<![\p{L}\d])([A-Z])(\d{1,2})(?![\p{L}\d])/gu, '$1 $2'); // Ludwig II., Feld C1
   t = t.replace(/(Uhr|Euro) 00(?!\d)/g, '$1').replace(/(Uhr|Euro) 0(\d)\b/g, '$1 $2');
   t = t.replace(/(\d+)\s*-\s+(?=\p{L})/gu, '$1-').replace(/\b(\d+)([a-d])\b/g, (_, n, c) => `${zahl(+n)} ${NAME[c]}`);
   t = t.replace(/(\d)\.(?=\d{3}(\D|$))/g, '$1').replace(/(\d+),(\d+)(?!\d)/g, (m, a, b) => `${zahl(+a)} Komma ${[...b].map(x => E[+x]).join(' ')}`).replace(/(\d+):(\d\d)( Uhr)?/g, (_, a, b) => `${ein(+a)} Uhr${+b ? ' ' + zahl(+b) : ''}`);

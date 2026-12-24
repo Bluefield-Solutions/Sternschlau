@@ -27,6 +27,14 @@ def norm(t, l):
         t = re.sub(r'\bein halbe?s?\b|\b0,5\b|½', ' halb', t)
     t = re.sub(r'(\d+),(\d\d)\s*(euro|€)', r'\1 euro \2', t); t = re.sub(r'(\d+),(\d+)', lambda x: x[1] + ' komma ' + ' '.join(x[2]), t); t = re.sub(r'(?:(?<=\d)|(?<=halb))\s*(km|cm|mm|kg|ml|ct|m|g|l|h|min)\b', lambda x: ' ' + {'km': 'kilometer', 'cm': 'zentimeter', 'mm': 'millimeter', 'kg': 'kilogramm', 'ml': 'milliliter', 'ct': 'cent', 'm': 'meter', 'g': 'gramm', 'l': 'liter', 'h': 'uhr', 'min': 'minuten'}[x[1]], t).replace('°c', ' grad celsius')
     t = re.sub(r'\d+', lambda x: ' ' + num2words(int(x[0]), lang=l) + ' ', t).replace('ß', 'ss'); return re.sub(r'[^a-zäöü]', '', t.replace('einhundert', 'hundert').replace('eintausend', 'tausend'))
+ZIFFER = {}
+def ziffern(t, l):
+    """Zahlwörter als Ziffern, alles aneinander: Der Erkenner schreibt „acht drei fünf“ als 835."""
+    if l not in ZIFFER: ZIFFER[l] = {num2words(n, lang=l).replace('-', ' ').replace('ß', 'ss').replace('einhundert', 'hundert'): str(n) for n in range(1000)}
+    t = unicodedata.normalize('NFC', t).lower().replace('ß', 'ss').replace('einhundert', 'hundert').replace('-', ' '); w = [ZIFFER[l].get(x, x) for x in re.findall(r'[a-zäöü]+|\d+', t)]; return ''.join(w)
+def abweichung(s, h):
+    a, b = norm(s['t'], s['l']), norm(h, s['l']); f = abstand(a, b) / max(4, len(a)); a, b = ziffern(s['t'], s['l']), ziffern(h, s['l'])
+    return min(f, abstand(a, b) / max(4, len(a))) if re.search(r'\d\D*\d', a) else f
 def abstand(a, b):
     v = list(range(len(b) + 1))
     for i, x in enumerate(a, 1):
@@ -45,7 +53,7 @@ def pruefe(x, sr, s):
     d = len(x) / sr; z = len(s['t']); f = 0.
     if d < .18 + z * .026 or d > 1.6 + z * .13: f += 1
     q = time.time(); g, _ = ohr.transcribe(librosa.resample(np.pad(x, 4800), orig_sr=sr, target_sr=16000), language=s['l'], beam_size=1, condition_on_previous_text=False, without_timestamps=True); h = ' '.join(y.text for y in g); zeit['hoeren'] += time.time() - q
-    a, b = norm(s['t'], s['l']), norm(h, s['l']); return f + abstand(a, b) / max(4, len(a)), h
+    return f + abweichung(s, h), h
 def grenze(s): n = len(norm(s['t'], s['l'])); return .5 if n < 5 else .34 if n < 12 else .2 if n < 30 else .12
 beste, bericht, ton, t0 = {}, open(f'{aus}/bericht-{teil}.jsonl', 'a'), 0., time.time()
 def runde(l, nr):

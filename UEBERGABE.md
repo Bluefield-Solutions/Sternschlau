@@ -1,6 +1,6 @@
 # Übergabe: eigene Vorlesestimme
 
-Stand 23.12.2026, abends. Diese Datei beschreibt, was läuft, was fertig ist und wie es weitergeht. Nach der Übernahme in `main` kann sie gelöscht werden.
+Stand 24.12.2026, vormittags. Diese Datei beschreibt, was läuft, was fertig ist und wie es weitergeht. Nach der Übernahme in `main` kann sie gelöscht werden.
 
 ## Ziel
 
@@ -14,22 +14,23 @@ Die App liest bisher mit der Stimme des Geräts vor, und die klingt schlecht. Si
 - Übernahme in `main` nur nach ausdrücklicher Freigabe. Jeder Push auf `main` stellt die App neu bereit.
 - Das Repository ist öffentlich: keine Namen von Kindern, keine Zugangsdaten.
 
-## Was gerade läuft
+## Stand der Aufnahmen
 
-Alles läuft auf GitHub ohne weiteres Zutun, eine offene Claude-Sitzung ist dafür nicht nötig.
+| Auftrag (Actions, „Stimme“) | Inhalt | Ergebnis |
+|---|---|---|
+| `klasse1` (51359647124) | Klasse 1 und Bedientexte | fertig |
+| `klasse1-2-3` (51398950971) | Klasse 2, Klasse 3, geänderte Sätze | fertig bis auf Teil 8 von 50: Der GitHub-Rechner verlor nach zwei Stunden die Verbindung |
+| `klasse1-2-3-rest` | 2.953 Sätze: Teil 8 (2.110), zu Unrecht aussortierte Ziffernfolgen (97, einzelne davon überschneiden sich), bessere Aussprache (802) | vorbereitet, läuft mit dem nächsten Push auf `stimme` |
 
-| Lauf (Actions, „Stimme“) | Inhalt |
-|---|---|
-| [51359647124](https://github.com/Bluefield-Solutions/Sternschlau/actions/runs/51359647124) | Klasse 1 und Bedientexte |
-| danach, Auftrag `klasse1-2-3` | Klasse 3, Klasse 2 und die Sätze aus Klasse 1, deren Text bei der Korrekturlesung geändert wurde. Zusammen rund 105.000 Sätze, 50 Teile, je Teil gerechnet drei bis vier Stunden |
+137.132 von 139.339 Sätzen haben eine Aufnahme. Gemessen am 24.12.: zusammen 98 Stunden Ton, keine kaputte oder abgeschnittene Aufnahme. 120 zufällige Aufnahmen mit dem großen Erkenner gegengehört: 0,5 % Zeichenabweichung. Tonpakete 833 MB, ganze App 859 MB.
 
-Der Auftrag `klasse1-3` (Lauf 51391665410) hatte noch nicht begonnen und wurde durch `klasse1-2-3` ersetzt: Er hätte die Texte vor der Korrekturlesung eingesprochen.
+Behoben mit dem Restauftrag: „8Z 9E“ wurde als „achtZ neunE“ gesprochen (jetzt „acht Zehner neun Einer“), „22.9.“ als „zweiundzwanzig.neun“, „Ludwig II.“ als „Ii“. Der Prüfer in `sprich.py` verwarf richtig gesprochene Ziffernfolgen, weil der Erkenner sie zusammenschreibt.
 
-Die Läufe warten aufeinander (`concurrency: stimme`). Der zweite sieht nach, was schon in der Ablage liegt, und spricht nur, was fehlt oder dessen Aussprache geändert wurde. **Solange einer läuft und einer wartet, `tools/stimme/auftrag.json` nicht noch einmal hochladen:** GitHub hält nur einen wartenden Lauf und verwirft den älteren.
+Die Läufe warten aufeinander (`concurrency: stimme`). Ein neuer Lauf sieht nach, was schon in der Ablage liegt, und spricht nur, was fehlt oder dessen Aussprache geändert wurde. **Solange einer läuft und einer wartet, `tools/stimme/auftrag.json` nicht noch einmal hochladen:** GitHub hält nur einen wartenden Lauf und verwirft den älteren.
 
 Viele Jobs enden nach Sekunden mit „skipped“. Das ist gewollt: Ein Teil der zugeteilten Rechner ist fünfmal langsamer und gibt sofort auf. Für jeden Teil gibt es fünf Versuche, der erste schnelle Rechner übernimmt ihn.
 
-Im Lauf 51359647124 griff die Sperre gegen Doppelarbeit nicht: GitHub lässt gleichnamige Artefakte zu, deshalb wurden viele Teile mehrfach gesprochen. Das kostet dort nur Zeit. Ab dem Auftrag `klasse1-2-3` fragt jeder Rechner vorher ab, ob der Teil vergeben ist, und bei gleichzeitiger Meldung macht nur der erste weiter. Die Abfrage ist gegen die echten Daten des Laufs getestet, im Betrieb auf GitHub noch nicht.
+Jeder Teil wird nur einmal gesprochen (Sperre über ein Artefakt, im Lauf 51398950971 bestätigt: 50 Teile, keiner doppelt). Kehrseite: Bricht ein Rechner mittendrin ab, übernimmt kein anderer. Dann einen Restauftrag mit neuem `name` abgeben.
 
 Damit ein Lauf neu ausgelöst wird, muss sich `auftrag.json` ändern, zum Beispiel der `name`.
 
@@ -48,10 +49,11 @@ Geprüft:
 - `npm run pruefe` ohne Fehler.
 - Durchläufe im Browser (Klasse 1 und 3, je fünf Tage) ohne Fehler, mit Platzhalterton.
 - Stichprobe der Kapitel sowie Baumhaus, Spiele, Training und Proben: kein Satz ohne Aufnahme, mit Platzhalterton.
+- App mit den echten Aufnahmen: Kapitel der Klassen 1, 2 und 3 stichprobenweise durchlaufen, drei Proben, ohne Netz, Safari-Technik (WebKitGTK). Kein Fehler, Lücken nur aus dem fehlenden Teil 8.
 - 120 Probeaufnahmen mit einem zweiten Spracherkenner: 2,2 % Zeichenabweichung, überwiegend Schreibweisen. Ein klarer Fehler: „-lich“ ohne Anfang; heißt inzwischen „Endung lich“.
 
 Nicht geprüft:
-- App mit den vollständigen echten Aufnahmen, der neue Schritt in `app.yml`.
+- Der neue Schritt in `app.yml` und die Bereitstellung von 859 MB über GitHub Pages. „Alles laden“ mit der vollen Menge.
 - Echtes iPad und iPhone, Verhalten des Stummschalters.
 - Klang nach Gehör. Beurteilt wurde nur mit Messwerten.
 
@@ -99,6 +101,7 @@ Aus dem Projektordner starten, vorher `node tools/server.mjs 4182 dist/app` im H
 | `node tools/test/fluss.cjs` | einmal durch alle Hauptwege |
 | `URLB=http://localhost:4182 node tools/test/woche.cjs kind1 2027-01-11 5 w-` | mehrere Tage spielen (`kind1`, `kind2`) |
 | `node tools/test/elternbild.cjs` | Elternbereich, „Alles laden“ |
+| `node tools/test/offline.cjs` | Betrieb ohne Netz: geladenes Kapitel mit eigener Stimme, anderes mit Gerätestimme |
 | `node tools/test/stimmtest.cjs chromium` | Abspielen, Ersatz, Unterbrechen (nur aussagekräftig, wenn die Testsätze im Skript eingesprochen sind) |
 | `node tools/test/wkstimme.mjs` | Safari-Technik (braucht WebKitGTK und dieselben Testsätze) |
 | `python tools/test/hoerprobe.py <ordner> <liste.json> [anzahl]` | Aufnahmen mit großem Erkenner gegenhören, Tonhöhe messen |
