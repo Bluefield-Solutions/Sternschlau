@@ -48,7 +48,7 @@ export function PinFeld({ S, sag }) {
 // ---------- Bausteine ----------
 /** Auswahl aus wenigen Möglichkeiten. l: [[Wert, Text], …] */
 export const Wahl = ({ l, w, an, name }) => <div class="ew-wahl" role="group" aria-label={name}>{l.map(([v, n]) => <button type="button" key={String(v)} class={v === w ? 'an' : ''} aria-pressed={v === w} onClick={() => an(v)}>{v === w && <Z n="haken" g={16} d={3.8} />}{n}</button>)}</div>;
-export const ZWEIGE = [['k', 'Katholisch'], ['e', 'Evangelisch'], ['t', 'Ethik']]; export const SPIELZEITEN = [[10, '10 min'], [20, '20 min'], [30, '30 min'], [0, 'ohne Grenze']];
+export const ZWEIGE = [['k', 'Katholisch'], ['e', 'Evangelisch'], ['t', 'Ethik']]; export const SPIELZEITEN = [[10, '10 min'], [15, '15 min'], [20, '20 min'], [30, '30 min'], [45, '45 min'], [0, 'ohne Grenze']]; export const TAUSCHE = [[1, '1 min'], [2, '2 min'], [3, '3 min'], [0, 'muss nicht']]; const setzeJe = f => (id, v) => aender('eltern', x => { x[f] = { ...x[f], [id]: v }; }); export const setzeTausch = setzeJe('tauschJe'), setzeZiele = setzeJe('zieleJe'), setzeNiveau = setzeJe('niveauJe');
 export const setzeZweig = (id, v) => aender('eltern', x => { x.zweig = { ...x.zweig, [id]: v }; }); export const setzeVorlesen = (id, v) => aender('eltern', x => { x.vorlesen = { ...x.vorlesen, [id]: v }; }); export const setzeSpielzeit = (id, v) => aender('eltern', x => { x.spielzeitJe = { ...x.spielzeitJe, [id]: v }; }); export const setzeProbe = (id, v) => aender('eltern', x => { x.proben = { ...x.proben, [id]: { ...x.proben[id], ...v } }; });
 export const probenText = r => `${r.dauer} Minuten, ${r.noten ? 'mit Note' : 'ohne Note'}`;
 const PUNKT = f => <span class="fp" style={{ background: FAECHER[f].farbe }} />;
@@ -115,7 +115,7 @@ function Regeln({ S, weiter, zurueck }) {
   const [m, sM] = useState(''); const kinder = KINDER.map(i => S.kinder[i]);
   return <><h1>Ton und Regeln</h1><section class="el-box"><h2>Hör kurz rein</h2><div class="reihe-e"><Knopf art="neben" an={() => { starteAudio(); if (stimmeQuelle() === 'keine') return sM('Auf diesem Gerät gibt es gerade keine Stimme zum Vorlesen.'); sM('Nichts gehört? Prüfe Lautstärke und Stummschalter.'); sprich('Hallo! So klingt meine Stimme beim Vorlesen.'); }}><Z n="ton" g={22} />Stimme anhören</Knopf><small role="status">{m}</small></div></section>
     <section class="el-box"><h2>Aufgaben automatisch vorlesen</h2>{kinder.map(k => <Zeile key={k.id} n={k.name}><Wahl name={'Vorlesen ' + k.name} w={!!S.eltern.vorlesen[k.id]} l={[[true, 'an'], [false, 'aus']]} an={v => setzeVorlesen(k.id, v)} /></Zeile>)}</section>
-    <section class="el-box"><h2>Belohnungsspiele am Tag</h2>{kinder.map(k => <Zeile key={k.id} n={k.name}><Wahl name={'Spielzeit ' + k.name} w={spielzeitVon(S, k.id)} l={SPIELZEITEN} an={v => setzeSpielzeit(k.id, v)} /></Zeile>)}</section>
+    <section class="el-box"><h2>Spielzeit am Tag, höchstens</h2><p class="b-klein">Dein Kind verdient sich die Spielzeit: Zwei Minuten lernen bringen eine Minute spielen. Ändern kannst du das später unter „Einstellungen“.</p>{kinder.map(k => <Zeile key={k.id} n={k.name}><Wahl name={'Spielzeit ' + k.name} w={spielzeitVon(S, k.id)} l={SPIELZEITEN} an={v => setzeSpielzeit(k.id, v)} /></Zeile>)}</section>
     <section class="el-box"><h2>Übungsproben</h2>{kinder.map(k => <div class="ei-probe" key={k.id}><b>{k.name}, {bezug(k).k}. Klasse</b><ProbenWahl S={S} kind={k} /></div>)}</section><Fuss zurueck={zurueck}><Knopf an={() => weiter()}>Weiter</Knopf></Fuss></>;
 }
 function Schutz({ S, weiter, zurueck }) {

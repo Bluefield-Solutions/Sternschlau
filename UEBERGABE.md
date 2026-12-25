@@ -1,6 +1,6 @@
 # Übergabe: eigene Vorlesestimme
 
-Stand 24.12.2026, 21 Uhr. Diese Datei beschreibt, was läuft, was fertig ist und wie es weitergeht.
+Stand 25.12.2026. Diese Datei beschreibt, was läuft, was fertig ist und wie es weitergeht.
 
 ## Ziel
 
@@ -21,6 +21,7 @@ Die Stimme des Geräts klingt schlecht. Die App hat deshalb eine eigene, vorab e
 | `klasse1-2-3` (51398950971) | Klasse 2, Klasse 3, geänderte Sätze | fertig bis auf Teil 8 von 50: Der GitHub-Rechner verlor nach zwei Stunden die Verbindung |
 | `klasse1-2-3-rest` (51555239417) | 2.953 fehlende oder in der Aussprache verbesserte Sätze | fertig |
 | `klasse4` (51588010849) | Klasse 4 und Sätze mit verbesserter Aussprache, zusammen 58.413 | fertig, alle 28 Teile |
+| `kindertest` | rund 1.840 neue Sätze: Knobelaufgaben Klasse 1, Spielzeit, „So geht’s“ | beauftragt am 25.12.2026 |
 
 Stand Klasse 1 bis 4: 186.816 von 186.853 Sätzen haben eine Aufnahme, die übrigen 37 liest das Gerät. Zusammen 138 Stunden Ton, keine Datei kaputt, keine auffällig kurz. Tonpakete 899 MB, ganze App 926 MB (Grenze von GitHub Pages: 1 GB, das sind 1.074 MB).
 
@@ -35,6 +36,14 @@ Jeder Teil wird nur einmal gesprochen (Sperre über ein Artefakt, im Lauf 513989
 Damit ein Lauf neu ausgelöst wird, muss sich `auftrag.json` ändern, zum Beispiel der `name`.
 
 Ergebnis je Lauf unter Releases, `stimme-lager`: `<name>-<nr>.tar` (alle Aufnahmen), `-liste.json` (Sätze), `-bericht.jsonl` (Auffälligkeiten), `-stichprobe.tgz` (bis zu 240 Aufnahmen).
+
+## Änderungen nach dem ersten Kindertest (25.12.2026)
+
+- **Niveau:** Je Kind einstellbar (`niveauJe`, `stufenVon` in `src/core/weg.js`). In der 1. Klasse entfällt die leichte Stufe von selbst. Dann hat eine Runde acht Aufgaben: „mittel“ endet mit zwei kniffligen, „knifflig“ enthält bis zu drei Knobelaufgaben (`rundeFuer` in `src/core/runde.js`).
+- **Knobelaufgaben:** `src/content/_knobel-k1.js`, 126 Übungen und 21 Probenaufgaben für Deutsch, Mathe und HSU der 1. Klasse. Markiert mit `kn: 1`.
+- **Spielzeit:** `spielRest` in `src/core/lohn.js`. Zwei Minuten lernen bringen eine Minute Spielzeit (`tausch`), am Tag höchstens 20 Minuten (`spielzeit`), beides je Kind einstellbar. Die Grenze beendet auch ein laufendes Spiel, Chip oder Ticket gibt es dann zurück. Das Baumhaus zählt mit (`Haustuer` in `src/ui/spielzeit.jsx`).
+- **Tagesaufgaben:** vier statt drei (`ziele`, je Kind 3 bis 6), Karte mit Fortschritt und ausgeschriebener Belohnung.
+- **„So geht’s“:** `src/ui/hilfe.jsx`, fünf vorgelesene Seiten. Öffnet sich je Kind einmal von selbst, danach über das Fragezeichen.
 
 ## Größe der App
 

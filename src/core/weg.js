@@ -38,13 +38,17 @@ export function kapitelListe(kind) {
 export const kapitel = id => PLAN.find(p => p.id === id);
 export const inEtappe = (kind, p) => kapitelListe(kind).filter(x => x.pos === p);
 
+/** Übungsstufen dieses Kindes: 1 leicht, 2 mittel, 3 knifflig. Ohne Auswahl der Eltern entfällt die leichte Stufe in der 1. Klasse (Wunsch nach dem ersten Kindertest, 25.12.2026). */
+export const niveauVon = kind => stand().eltern.niveauJe?.[kind.id] ?? (kind.klasse0 <= 1 ? 2 : 1);
+export const stufenVon = kind => (niveauVon(kind) === 2 ? [2, 3] : [1, 2, 3]);
+export const STUFENNAME = ['', 'leicht', 'mittel', 'knifflig'];
 /** schule = „hatten wir schon“: offen zum Wiederholen, aber ohne Krone, Prozente und Belohnung. */
 export function kapStand(kind, id) {
   const k = kind.kap[id] || {}; const u = [0, 1, 2].map(i => k.u?.[i] || 0); const pr = k.p || []; const schule = !!kind.schule[id];
   const best = pr.length ? Math.min(...pr.map(x => x.note)) : 0; const bestanden = pr.some(x => x.note <= 4);
-  const geschafft = !!k.lf && u[0] > 0 && u[1] > 0;
-  const prozent = Math.round((k.lf ? 20 : 0) + u.filter(Boolean).length * 20 + (bestanden ? 20 : 0));
-  return { lf: !!k.lf, l: k.l || 0, u, proben: pr, best, bestanden, geschafft, geuebt: geschafft && u[2] > 0, gemeistert: geschafft && bestanden, prozent, schule, probeOffen: geschafft || schule || !!stand().eltern.freieGaenge, begonnen: prozent > 0 || (k.l || 0) > 0, zuletzt: k.z || 0 };
+  const stufen = stufenVon(kind), fertig = stufen.filter(s => u[s - 1] > 0).length; const geschafft = !!k.lf && stufen.slice(0, 2).every(s => u[s - 1] > 0);
+  const prozent = Math.round((k.lf ? 20 : 0) + fertig * (60 / stufen.length) + (bestanden ? 20 : 0));
+  return { lf: !!k.lf, l: k.l || 0, u, stufen, schwach: Math.min(...stufen.map(s => u[s - 1])), proben: pr, best, bestanden, geschafft, geuebt: geschafft && fertig === stufen.length, gemeistert: geschafft && bestanden, prozent, schule, probeOffen: geschafft || schule || !!stand().eltern.freieGaenge, begonnen: prozent > 0 || (k.l || 0) > 0, zuletzt: k.z || 0 };
 }
 /** Kernfächer einer Etappe vollständig gelernt? Was die Klasse schon hatte, hält nicht auf, löst allein aber keine Feier aus. */
 export function etappeFertig(kind, p) { const l = inEtappe(kind, p).filter(x => KERN.includes(x.fach) && !x.zusatz).map(x => kapStand(kind, x.id)); return l.some(s => s.geschafft) && l.every(s => s.geschafft || s.schule); }
@@ -134,7 +138,7 @@ export function empfehlungen(kind, tag = heute()) {
     if (x.id === probe) return 3000; const st = kapStand(kind, x.id); if (x.id === nochmal) return 900; if (st.gemeistert) return -1; const dran = dranGilt(kind, x.id, s);
     // Fertig geübt, nur die Probe fehlt: Das nächste Kapitel geht vor. Nach fünf Tagen Pause kommt es zum Auffrischen, wenn gerade nichts Neues ansteht.
     // Ging die Probe daneben, bleibt es drei Tage oben.
-    if (st.geuebt && !st.bestanden && !st.proben.some(p => Date.now() - p.t < 2592e5)) { const ruhe = st.zuletzt ? (Date.now() - st.zuletzt) / 864e5 : 99; return (ruhe >= (Math.min(...st.u) === 3 ? 14 : 5) ? 45 : 5) + (dran ? 5 : 0) + Math.min(20, ruhe) * .5 - x.nr * .001; }
+    if (st.geuebt && !st.bestanden && !st.proben.some(p => Date.now() - p.t < 2592e5)) { const ruhe = st.zuletzt ? (Date.now() - st.zuletzt) / 864e5 : 99; return (ruhe >= (st.schwach === 3 ? 14 : 5) ? 45 : 5) + (dran ? 5 : 0) + Math.min(20, ruhe) * .5 - x.nr * .001; }
     // Nie begonnene Kapitel früherer Klassen: kennt das Kind aus der Schule, sie füllen nur Lücken
     if (x.k < s.k && !st.begonnen && !st.schule && !dran) return Math.max(1, 40 - (s.pos - x.pos)) - x.nr * .001;
     if (st.schule && !dran) return Math.max(1, 9 - (s.pos - x.pos)) - x.nr * .001;
@@ -151,7 +155,7 @@ export function empfehlungen(kind, tag = heute()) {
 }
 /** Nächste Station innerhalb eines Kapitels */
 export function naechsteStation(kind, id) {
-  const st = kapStand(kind, id); if (!st.lf && !st.schule) return { art: 'lernen' }; for (const i of [0, 1]) if (!st.u[i]) return { art: 'ueben', stufe: i + 1 };
-  if (!st.bestanden) return st.u[2] ? { art: 'probe' } : { art: 'ueben', stufe: 3 }; if (!st.u[2]) return { art: 'ueben', stufe: 3 }; const m = st.u.indexOf(Math.min(...st.u)); return st.u[m] < 3 ? { art: 'ueben', stufe: m + 1 } : { art: 'probe' };
+  const st = kapStand(kind, id); if (!st.lf && !st.schule) return { art: 'lernen' }; const U = st.stufen; for (const s of U.slice(0, 2)) if (!st.u[s - 1]) return { art: 'ueben', stufe: s };
+  if (!st.bestanden) return st.u[2] ? { art: 'probe' } : { art: 'ueben', stufe: 3 }; if (!st.u[2]) return { art: 'ueben', stufe: 3 }; const m = U.find(s => st.u[s - 1] === st.schwach); return st.schwach < 3 ? { art: 'ueben', stufe: m } : { art: 'probe' };
 }
 export const etappenName = p => ETAPPEN[vonPos(p).b - 1].name;

@@ -8,7 +8,7 @@ import { FAECHER } from '../content/plan.js';
 import { baueBlatt, bauePapierprobe, blattMoeglich } from '../core/papier.js';
 import { grenzen, probeRegel } from '../core/probe.js';
 import { ladeBilder, useInhalt } from '../core/pakete.js';
-import { dranGilt, kapitel, kapitelListe, standort, vorschlagStoff } from '../core/weg.js';
+import { dranGilt, kapitel, kapitelListe, standort, vorschlagStoff, niveauVon } from '../core/weg.js';
 import { useStand } from '../core/speicher.js';
 import { klang } from '../core/audio.js';
 import { APPNAME } from '../core/marke.js';
@@ -39,7 +39,7 @@ function packe(html, kl, n) {
 export function Druck({ geh, kind, kap: kap0, eltern }) {
   const S = useStand(); const liste = useMemo(() => kapitelListe(kind), [kind.id]); const st = standort(kind);
   const [id, sId] = useState(() => kap0 || liste.find(p => dranGilt(kind, p.id, st))?.id || vorschlagStoff(kind, 'deutsch') || liste[0].id); const kap = liste.find(p => p.id === id) || kapitel(id); const [x, f] = useInhalt(kap); const F = FAECHER[kap.fach];
-  const [art, sArt] = useState('ueben'); const [stufe, sStufe] = useState('0'); const [n, sN] = useState('8'); const [los, sLos] = useState(true); const [seed, sSeed] = useState(() => (Math.random() * 1e6) | 0); const [sagt, sS] = useState(''); const [dauer0, sD] = useState(''); const ref = useRef(null); useEffect(() => { ladeBilder(); }, []);
+  const [art, sArt] = useState('ueben'); const [stufe, sStufe] = useState(niveauVon(kind) === 2 ? '2' : '0'); const [n, sN] = useState('8'); const [los, sLos] = useState(true); const [seed, sSeed] = useState(() => (Math.random() * 1e6) | 0); const [sagt, sS] = useState(''); const [dauer0, sD] = useState(''); const ref = useRef(null); useEffect(() => { ladeBilder(); }, []);
   const regel = probeRegel(S, kind, kap); const dauer = +(dauer0 || regel.dauer); const probe = art === 'probe' && eltern;
   const auf0 = useMemo(() => { if (!x) return []; const k = { ...kap, klasse: kap.k }; return probe ? bauePapierprobe(x, k, { dauer, seed }) : baueBlatt(x, k, { stufe: +stufe, n: +n, seed }); }, [x, probe, stufe, n, seed, dauer]);
   const [folge, sFo] = useState(null); useEffect(() => { if (!auf0.length || !ref.current || folge?.auf === auf0) return; const l = packe(ref.current.innerHTML, 'papier kl' + kap.k, auf0.length); if (l) sFo({ auf: auf0, l }); }, [auf0]); const auf = folge?.auf === auf0 ? folge.l.map(i => auf0[i]) : auf0;
