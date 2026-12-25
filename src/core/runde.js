@@ -6,10 +6,17 @@ export const ANKREUZEN = new Set(['wahl', 'mehrfach', 'wahrfalsch']);
 /** Obergrenze je Runde: höchstens ein Viertel Auswahlfragen, höchstens gut ein Drittel Ankreuzen insgesamt – solange es genug anderes gibt. */
 export const grenzen = n => ({ wahl: Math.max(1, Math.floor(n / 4)), kreuz: Math.max(2, Math.floor(n * .375)) });
 
-export function waehleRunde(inhalt, stufe, gesehen = {}, n = 8, seed = (Math.random() * 1e9) | 0) {
+/** Eine Runde für dieses Kind. Ohne leichte Stufe (niveau 2) sind es acht Aufgaben: „mittel“ endet mit zwei kniffligen, „knifflig“ enthält bis zu drei Knobelaufgaben (kn). */
+export function rundeFuer(inhalt, stufe, gesehen, klasse, niveau = 1) {
+  if (niveau !== 2) return waehleRunde(inhalt, stufe, gesehen, klasse <= 1 ? 6 : 8);
+  if (stufe === 2) { const l = waehleRunde(inhalt, 2, gesehen, 6); return [...l, ...waehleRunde(inhalt, 3, gesehen, 2, undefined, x => !x.kn)]; }
+  if (stufe !== 3) return waehleRunde(inhalt, stufe, gesehen, 8);
+  const kn = waehleRunde(inhalt, 3, gesehen, 3, undefined, x => x.kn), l = waehleRunde(inhalt, 3, gesehen, 8 - kn.length, undefined, x => !x.kn); kn.forEach((x, i) => l.splice(Math.min(l.length, 2 + i * 3), 0, x)); return l;
+}
+export function waehleRunde(inhalt, stufe, gesehen = {}, n = 8, seed = (Math.random() * 1e9) | 0, nur = () => true) {
   const r = zufall(seed); const p = []; const G = grenzen(n);
   inhalt.ueben.forEach((x, i) => {
-    if ((x.s || 1) !== stufe) return; const c = gesehen[i] || 0;
+    if ((x.s || 1) !== stufe || !nur(x)) return; const c = gesehen[i] || 0;
     for (let q = 0; q < (x.gen ? 3 : 1); q++) { const s = x.gen ? saatFuer(r.int(0, FASSUNGEN - 1)) : r.int(1, 2e9); const art = x.gen ? x.gen(zufall(s)).t : x.t; p.push({ i, s, art, w: c * (x.gen ? .35 : 1) + r.n() * .9 + q * .8, t: x.gen ? 'gen' + i : x.t }); }
   });
   p.sort((a, b) => a.w - b.w); const l = [], z = {}; let wahl = 0, kreuz = 0;

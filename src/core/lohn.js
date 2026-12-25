@@ -1,7 +1,7 @@
 // Belohnungen, Tagesmission, Fehlerkiste, Lernzeit. Kein Verlust, keine Zufallskäufe: Alles wird durch Lernen verdient.
 import { aender, stand } from './speicher.js';
 import { heute, plusTage, ausIso, tageBis } from './kalender.js';
-import { empfehlungen, kapitel, kapitelListe, naechsteStation, kapStand, standort } from './weg.js';
+import { empfehlungen, kapitel, kapitelListe, naechsteStation, kapStand, standort, stufenVon } from './weg.js';
 
 export const rundenSterne = q => (q >= .9 ? 3 : q >= .7 ? 2 : q >= .45 ? 1 : 0);
 export function gibSterne(id, n) { if (n > 0) aender(id, k => { k.sterne += n; k.sterneGesamt += n; }); }
@@ -12,6 +12,18 @@ export const merkeAufgabe = (id, fach, richtig, kap) => merkeAufgaben(id, fach, 
 export function merkeZeit(id, sek) { aender(id, k => { tag(k).m += sek; }); }
 /** Erlaubte Spielzeit am Tag in Minuten, 0 = ohne Grenze. Gespielte Zeit steht in Sekunden unter tage[heute()].sp. */
 export const spielzeitVon = (S, id) => S.eltern.spielzeitJe?.[id] ?? S.eltern.spielzeit;
+/** So viele Minuten Lernen ergeben eine Minute Spielzeit, 0 = Spielzeit muss nicht verdient werden. */
+export const tauschVon = (S, id) => S.eltern.tauschJe?.[id] ?? S.eltern.tausch;
+export const zieleVon = (S, id) => S.eltern.zieleJe?.[id] ?? S.eltern.ziele;
+/** Unter einer Minute lohnt sich kein Spiel mehr. */
+export const SPIEL_MIN = 60;
+/** Spielzeit von heute in Sekunden. art: 'frei' = es ist noch welche da, 'lernen' = erst wieder lernen, 'schluss' = Tagesgrenze erreicht. fehlt = so viele Minuten Lernen bis zur nächsten vollen Spielminute. */
+export function spielRest(S, id) {
+  const t = S.kinder[id]?.tage[heute()] || {}, sp = t.sp || 0, lern = t.m || 0, tausch = tauschVon(S, id), grenze = (spielzeitVon(S, id) || 0) * 60 || Infinity;
+  const erlaubt = Math.min(grenze, tausch ? lern / tausch : Infinity), rest = Math.max(0, erlaubt - sp); const art = grenze - sp < SPIEL_MIN ? 'schluss' : rest >= SPIEL_MIN ? 'frei' : 'lernen';
+  return { rest, art, grenze, sp, fehlt: art === 'lernen' ? Math.max(1, Math.ceil(((sp + SPIEL_MIN) * tausch - lern) / 60)) : 0 };
+}
+export function merkeSpiel(id, sek) { if (sek > 0) aender(id, k => { const t = tag(k); t.sp = (t.sp || 0) + sek; }); }
 /** Bewahrt die letzten zehn freien Texte auf, damit Eltern sie unter „Ergebnisse“ lesen können. */
 export function merkeText(id, kap, frage, text) { aender(id, k => { k.texte = [...(k.texte || []), { t: Date.now(), kap, f: String(frage || '').slice(0, 300), x: String(text || '').slice(0, 3000) }].slice(-10); }); }
 
@@ -21,7 +33,7 @@ export function rundeFertig(id, kap, stufe, quote) {
   aender(id, k => {
     const q = (k.kap[kap] ??= {}); q.u = [0, 1, 2].map(i => q.u?.[i] || 0); q.u[stufe - 1] = Math.max(q.u[stufe - 1], s); q.z = Date.now();
     if (s >= 2) k.chips = Math.min(9, k.chips + 1); if (s) { const b = s * 3; k.sterne += b; k.sterneGesamt += b; }
-    if (!k.sticker[kap] && q.lf && q.u[0] && q.u[1]) { k.sticker[kap] = heute(); sticker = true; }
+    if (!k.sticker[kap] && q.lf && stufenVon(k).slice(0, 2).every(i => q.u[i - 1])) { k.sticker[kap] = heute(); sticker = true; }
   });
   missionTick(id, 'ueben', kap); return { sterne: s, chip: s >= 2, bonus: s * 3, sticker };
 }
@@ -66,16 +78,16 @@ export function kisteErgebnis(id, kap, i, richtig) { aender(id, k => { const x =
 
 // ---------- Tagesmission ----------
 /** Übungsstufe mit den wenigsten Sternen; bei Gleichstand die schwerere */
-const schwach = (kind, id) => { const u = kapStand(kind, id).u; return u.lastIndexOf(Math.min(...u)) + 1; };
+const schwach = (kind, id) => { const st = kapStand(kind, id); return [...st.stufen].reverse().find(s => st.u[s - 1] === st.schwach); };
 /** Fertig geübt, Probe noch nicht bestanden: das zuletzt geübte Kapitel der eigenen Klasse. Nach einem Versuch erst wieder nach zwei Tagen. */
 export function probeReif(kind) { if (kind.plan && kind.plan.datum >= heute()) return null; return kapitelListe(kind).filter(x => { const s = kapStand(kind, x.id); return s.geuebt && !s.bestanden && !s.schule && eigen(kind, x.id) && !s.proben.some(p => Date.now() - p.t < 1728e5); }).sort((a, b) => kapStand(kind, b.id).zuletzt - kapStand(kind, a.id).zuletzt)[0] || null; }
-/** Drei kleine Tagesziele, morgens festgelegt: jedes Fach nur einmal, höchstens einmal „Entdecken“, solange es genug zu üben gibt. */
+/** Die Tagesaufgaben (Zahl stellen die Eltern ein), morgens festgelegt: jedes Fach nur einmal, höchstens einmal „Entdecken“, solange es genug zu üben gibt. */
 export function mission(kind) {
   if (kind.mission?.tag === heute()) return kind.mission;
   // Fertig geübte Kapitel ruhen drei Tage, solange es genug anderes gibt.
   const ruht = x => naechsteStation(kind, x.id).art === 'probe' && Date.now() - kapStand(kind, x.id).zuletzt < 2592e5; const alle = empfehlungen(kind), wach = alle.filter(x => !ruht(x));
-  const e = (wach.length >= 3 ? wach : alle).map(x => { const n = naechsteStation(kind, x.id); return { kap: x.id, fach: x.fach, art: n.art === 'probe' ? 'ueben' : n.art, stufe: n.stufe || schwach(kind, x.id) }; }); const w = []; const kiste = faellig(kind).length >= 3;
-  while (w.length < (kiste ? 2 : 3)) { const frei = e.filter(x => !w.some(y => y.kap === x.kap)); const neu = x => !w.some(y => y.fach === x.fach), ueb = x => x.art !== 'lernen' || !w.some(y => y.art === 'lernen'); const x = frei.find(y => neu(y) && ueb(y)) || frei.find(neu) || frei.find(ueb) || frei[0]; if (!x) break; w.push(x); }
+  const e = (wach.length >= zieleVon(stand(), kind.id) ? wach : alle).map(x => { const n = naechsteStation(kind, x.id); return { kap: x.id, fach: x.fach, art: n.art === 'probe' ? 'ueben' : n.art, stufe: n.stufe || schwach(kind, x.id) }; }); const w = []; const kiste = faellig(kind).length >= 3; const n = zieleVon(stand(), kind.id);
+  while (w.length < (kiste ? n - 1 : n)) { const frei = e.filter(x => !w.some(y => y.kap === x.kap)); const neu = x => !w.some(y => y.fach === x.fach), ueb = x => x.art !== 'lernen' || !w.some(y => y.art === 'lernen'); const x = frei.find(y => neu(y) && ueb(y)) || frei.find(neu) || frei.find(ueb) || frei[0]; if (!x) break; w.push(x); }
   const l = w.map(({ kap, art, stufe }) => ({ kap, art, stufe, ok: 0 })); if (kiste) l.push({ art: 'kiste', ok: 0 }); const m = { tag: heute(), l, fertig: 0 }; aender(kind.id, k => { k.mission = m; }); return m;
 }
 /** Hakt Tagesziele ab. Alle geschafft: 15 Sterne und ein Chip, bei jeder fünften Tagesmission (k.missionen) dazu ein goldenes Ticket, dann steht k.mission.ticket = 1. */
@@ -96,7 +108,7 @@ export { kapStand };
 /** Drei kleine Schritte bis zur Probe. Bei zwei oder mehr Tagen werden sie verteilt, am letzten Tag bleibt es kurz. */
 export function bauePlan(kind, kapId, datum) {
   const h = heute(), n = tageBis(h, datum), st = kapStand(kind, kapId), schwer = kind.kiste.filter(x => x.k === kapId).length; const s = (art, min, titel, text, d, x) => ({ art, kap: kapId, min, titel, text, tag: d, ok: 0, ...x });
-  const karten = d => s('lernen', 5, st.lf ? 'Karten noch einmal ansehen' : 'Karten ansehen', 'Schau dir die Karten in Ruhe an.', d); const ueb = (stufe, d) => s('ueben', stufe < 2 ? 7 : 8, `Üben, Stufe ${stufe}`, ['', 'Eine leichte Runde zum Warmwerden.', 'Eine Runde mit mittleren Aufgaben.', 'Eine Runde mit kniffligen Aufgaben.'][stufe], d, { stufe });
+  const karten = d => s('lernen', 5, st.lf ? 'Karten noch einmal ansehen' : 'Karten ansehen', 'Schau dir die Karten in Ruhe an.', d); const ueb = (nr, d) => { const stufe = st.stufen[nr - 1]; return s('ueben', stufe < 2 ? 7 : 8, ['', 'Eine leichte Runde', 'Eine mittlere Runde', 'Eine knifflige Runde'][stufe], ['', 'Zum Warmwerden.', 'Mit mittleren Aufgaben.', 'Mit kniffligen Aufgaben.'][stufe], d, { stufe }); };
   const kiste = d => s('kiste', 5, 'Knifflige Aufgaben noch einmal', 'Diese Aufgaben waren neulich schwer. Jetzt schaffst du mehr davon.', d); const erkl = d => s('erklaeren', 5, 'Erklär eine Aufgabe', 'Such dir eine Aufgabe aus und erkläre einem Erwachsenen, wie sie geht.', d);
   const l = n <= 1 ? [schwer >= 2 ? kiste(h) : karten(h), ueb(2, h), erkl(h)] : n === 2 ? [st.lf ? ueb(1, h) : karten(h), ueb(2, h), schwer >= 2 ? kiste(plusTage(h, 1)) : erkl(plusTage(h, 1))] : [st.lf ? ueb(1, h) : karten(h), ueb(2, plusTage(datum, -2)), schwer >= 2 ? kiste(plusTage(datum, -1)) : erkl(plusTage(datum, -1))];
   return { t: Date.now(), fach: kapitel(kapId).fach, kap: kapId, datum, schritte: l };

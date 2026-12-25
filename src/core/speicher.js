@@ -13,14 +13,14 @@ export const VORGABE = {
   dauer: 45, proben: { [K1]: { dauer: 15, noten: false }, [K2]: {} }, [KURZ]: 1, neben: 20, // je Kind {dauer, noten}; leer = 45 Minuten mit Note. Jüngeres Kind: 15 Minuten ohne Note, Wunsch der Eltern vom 23.12.2026. neben: Höchstdauer in den kleinen Fächern, 0 = wie sonst
   schluessel: [92, 80, 65, 50, 25], notenEn: false, zweig: { [K1]: null, [K2]: null },
   stimme: 'auto', tempo: 0.95, vorlesen: { [K1]: true, [K2]: false }, toene: true, tonlaut: 2, musik: 1, // Musik: 0 aus, 1 leise, 2 normal
-  freieGaenge: false, spielzeit: 20, spielzeitJe: {}, claudeText: false, pin: '', pinNein: 0, tisch: {},
+  freieGaenge: false, spielzeit: 20, spielzeitJe: {}, tausch: 2, tauschJe: {}, ziele: 4, zieleJe: {}, niveauJe: {}, /* tausch: Lernminuten für eine Spielminute, 0 = aus. ziele: Zahl der Tagesaufgaben. niveauJe: 1 alle drei Stufen, 2 ohne die leichte; ohne Auswahl gilt 2 für die 1. Klasse */ claudeText: false, pin: '', pinNein: 0, tisch: {},
 };
 const neuesKind = (id, name, klasse) => ({
   v: FASSUNG, id, name, klasse0: klasse, jahr0: 2026, versatz: 0, figur: null, sterne: 0, sterneGesamt: 0, chips: 1, tickets: 1, willkommen: 1, besitz: [], sticker: {}, kap: {}, kiste: [], // ein Chip und ein Ticket zum Willkommen
   tage: {}, mission: null, missionen: 0, rekorde: {}, probe: null, dran: id === K2 ? { 'k3-hsu-auge': 1 } : {}, verschoben: {}, frei: {}, etappenGefeiert: {}, gesehen: 0, pokale: [], ts: 0,
   // Von Erwachsenen eingetragen: takt = Vorsprung (+) oder Rückstand (−) je Fach in Abschnitten, schule = „hatten wir schon“ (1 folgt aus der Auswahl, 2 einzeln gesetzt)
   takt: {}, taktJahr: 0, schule: {}, buchstaben: [], buch: {}, bestaetigt: {}, plan: null, ets: 0, // buch: {fibel, mathe} aus buecher.js
-  hefte: [], texte: [], mel: [], spiele: {}, andenken: [], tr: null, geloescht: 0, geloeschtTag: '', // tr: Blitztraining, Aufbau in training.js
+  hefte: [], texte: [], mel: [], spiele: {}, andenken: [], tr: null, hilfe: 0, geloescht: 0, geloeschtTag: '', // tr: Blitztraining, Aufbau in training.js
 });
 /** Felder, die nur Erwachsene ändern. Beim Zusammenführen gilt die jüngere Eltern-Änderung (ets), egal auf welchem Gerät zuletzt geübt wurde. */
 const ELTERNFELD = ['name', 'klasse0', 'jahr0', 'versatz', 'dran', 'verschoben', 'frei', 'takt', 'taktJahr', 'schule', 'buchstaben', 'buch', 'bestaetigt', 'plan'];
@@ -34,7 +34,7 @@ export const stand = () => S;
 let vorProbe = null; export const probelaufAn = () => !!vorProbe;
 /** Der echte Stand, auch während eines Probelaufs. */
 export const echterStand = () => (vorProbe ? JSON.parse(vorProbe.s) : S);
-export function starteProbelauf() { if (vorProbe) return; clearTimeout(timer); sichereLokal(); vorProbe = { s: JSON.stringify(S), k: JSON.stringify(kopien()), t: Date.now() }; S = JSON.parse(vorProbe.s); for (const k of KINDER) Object.assign(S.kinder[k], { chips: 9, tickets: Math.max(3, S.kinder[k].tickets), mission: null }); Object.assign(S.eltern, { freieGaenge: true, spielzeit: 0, spielzeitJe: {}, spaeter: 1 }); melde(); }
+export function starteProbelauf() { if (vorProbe) return; clearTimeout(timer); sichereLokal(); vorProbe = { s: JSON.stringify(S), k: JSON.stringify(kopien()), t: Date.now() }; S = JSON.parse(vorProbe.s); for (const k of KINDER) Object.assign(S.kinder[k], { chips: 9, tickets: Math.max(3, S.kinder[k].tickets), mission: null }); Object.assign(S.eltern, { freieGaenge: true, spielzeit: 0, spielzeitJe: {}, tausch: 0, tauschJe: {}, spaeter: 1 }); melde(); }
 export function beendeProbelauf() { if (!vorProbe) return; clearTimeout(timer); const fahnen = KINDER.map(k => (S.kinder[k].mel || []).filter(m => m.t >= vorProbe.t)); S = JSON.parse(vorProbe.s); kopienS = JSON.parse(vorProbe.k); vorProbe = null; melde(); KINDER.forEach((k, i) => { if (fahnen[i].length) aender(k, q => { q.mel = [...(q.mel || []), ...fahnen[i]].slice(-40); }); }); /* Nur die Fahnen bleiben */ if (!dbZugriff) verbindeFern(); else sichereFern(); }
 export function lokalGeht() { try { localStorage.setItem(SCHLUESSEL + '-test', '1'); localStorage.removeItem(SCHLUESSEL + '-test'); return true; } catch { return false; } }
 
@@ -177,7 +177,7 @@ export const alsText = () => { const s = echterStand(); const { pin, ...eltern }
 /** Eine Sicherung aus einer anderen Fassung kann andere Kennungen haben. Dann gilt die Reihenfolge: erstes Kind zu erstem Kind. */
 function nachReihe(x) {
   const da = Object.keys(x.kinder || {}).filter(k => x.kinder[k]?.kap); if (!da.length || da.some(k => KINDER.includes(k))) return x; const um = Object.fromEntries(da.slice(0, KINDER.length).map((k, i) => [k, KINDER[i]]));
-  const tausch = o => (o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).filter(([k]) => um[k]).map(([k, w]) => [um[k], w])) : o); const eltern = { ...x.eltern }; for (const f of ['proben', 'zweig', 'vorlesen', 'spielzeitJe']) if (eltern[f]) eltern[f] = tausch(eltern[f]);
+  const tausch = o => (o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).filter(([k]) => um[k]).map(([k, w]) => [um[k], w])) : o); const eltern = { ...x.eltern }; for (const f of ['proben', 'zweig', 'vorlesen', 'spielzeitJe', 'tauschJe', 'zieleJe', 'niveauJe']) if (eltern[f]) eltern[f] = tausch(eltern[f]);
   if (eltern[da[0] + '15']) { delete eltern[da[0] + '15']; eltern[KURZ] = 1; } return { ...x, kinder: tausch(x.kinder), eltern };
 }
 /** Liest eine Sicherungsdatei, ohne etwas zu ändern. Wirft einen Fehler mit verständlichem Text. */
